@@ -333,17 +333,21 @@
     .a4-sheet {
       width: 100%;
       max-width: 794px;
+      min-height: 1122px;
       margin: 0 auto 20px;
       background: #fff;
       color: #000;
-      padding: 20px 28px;
+      padding: 24px 30px;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
       font-family: "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
-      line-height: 1.38;
-      font-size: 13px;
+      line-height: 1.45;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .a4-header { text-align: center; margin-bottom: 8px; position: relative; }
+    .a4-header { text-align: center; margin-bottom: 10px; position: relative; }
     .a4-page-tag {
       position: absolute;
       right: 0;
@@ -353,47 +357,47 @@
       border: 1px solid #000;
       padding: 2px 6px;
     }
-    .a4-header h2 { margin: 0; font-size: 18px; font-weight: 700; }
-    .a4-header h3 { margin: 2px 0; font-size: 15px; font-weight: 700; }
-    .a4-header p { margin: 2px 0; font-size: 13px; font-weight: 600; }
+    .a4-header h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .a4-header h3 { margin: 2px 0; font-size: 16px; font-weight: 700; }
+    .a4-header p { margin: 2px 0; font-size: 13.5px; font-weight: 600; }
     .a4-to-grid {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin: 8px 0;
-      font-size: 12.5px;
+      margin: 10px 0;
+      font-size: 13px;
     }
     .a4-to-box { flex: 1; }
-    .a4-or { font-weight: 700; padding-top: 14px; }
-    .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .a4-or { font-weight: 700; padding-top: 16px; }
+    .a4-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
     .a4-table th, .a4-table td {
       border: 1px solid #000;
-      padding: 4px 7px;
-      font-size: 12.5px;
+      padding: 6px 8px;
+      font-size: 13px;
       color: #000;
     }
-    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; }
-    .a4-table td { height: 24px; }
+    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 34px; }
+    .a4-table td { height: 36px; }
     .a4-sign-row {
       display: flex;
       justify-content: space-between;
-      margin-top: 16px;
-      font-size: 12.5px;
+      margin-top: 22px;
+      font-size: 13px;
     }
     .a4-cutline {
       border-top: 1.5px dashed #000;
-      margin: 14px 0 10px;
+      margin: 18px 0 12px;
     }
     .a4-receipt-title {
       text-align: center;
       font-weight: 700;
-      font-size: 13.5px;
-      margin-bottom: 5px;
+      font-size: 14px;
+      margin-bottom: 6px;
       text-decoration: underline;
     }
 
-    /* ================= CLEAN A4 PRINT SETUP (NO BLANK FIRST PAGE) ================= */
+    /* ================= FULL-PAGE A4 PRINT SETUP ================= */
     @page {
       size: A4 portrait;
       margin: 8mm 10mm;
@@ -406,7 +410,6 @@
         height: auto !important;
         overflow: visible !important;
       }
-      /* Completely hide main app so it takes zero space on Page 1 */
       header, .container, #toast {
         display: none !important;
       }
@@ -432,10 +435,15 @@
         border-radius: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        height: 277mm !important;
+        min-height: 277mm !important;
         margin: 0 !important;
         padding: 2mm 2mm !important;
-        font-size: 12.5px !important;
-        line-height: 1.35 !important;
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -443,9 +451,13 @@
         page-break-after: always !important;
         break-after: page !important;
       }
+      .a4-table th {
+        height: 32px !important;
+        padding: 5px 7px !important;
+      }
       .a4-table td {
-        height: 23px !important;
-        padding: 3px 6px !important;
+        height: 35px !important;
+        padding: 5px 7px !important;
       }
     }
   </style>
@@ -1647,8 +1659,8 @@
           <tr>
             <td style="text-align:center; width:60px;">${toBengaliDigits(i + 1)}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:12.5px; width:225px;">${w ? w.jc : ''}</td>
-            <td style="width:160px;"></td>
+            <td style="font-family:monospace; font-size:13px; width:230px;">${w ? w.jc : ''}</td>
+            <td style="width:165px;"></td>
           </tr>
         `);
       }
@@ -1659,35 +1671,37 @@
 
       return `
         <div class="a4-sheet ${pageBreakClass}">
-          <div class="a4-header">
-            ${pageTagHtml}
-            <h2>ফর্ম ৪এ (Form 4A)</h2>
-            <h3>VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</h3>
-            <p>[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</p>
-          </div>
-
-          <div class="a4-to-grid">
-            <div class="a4-to-box">
-              প্রতি,<br>
-              মাননীয়/মাননীয়া সমষ্টি উন্নয়ন আধিকারিক/ প্রগ্রাম অফিসার,<br>
-              বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
+          <div>
+            <div class="a4-header">
+              ${pageTagHtml}
+              <h2>ফর্ম ৪এ (Form 4A)</h2>
+              <h3>VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</h3>
+              <p>[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</p>
             </div>
-            <div class="a4-or">অথবা</div>
-            <div class="a4-to-box">
-              প্রতি,<br>
-              মাননীয়/মাননীয়া প্রধান,<br>
-              সাউথ বাওয়ালী গ্রাম পঞ্চায়েত,<br>
-              বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
+
+            <div class="a4-to-grid">
+              <div class="a4-to-box">
+                প্রতি,<br>
+                মাননীয়/মাননীয়া সমষ্টি উন্নয়ন আধিকারিক/ প্রগ্রাম অফিসার,<br>
+                বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
+              </div>
+              <div class="a4-or">অথবা</div>
+              <div class="a4-to-box">
+                প্রতি,<br>
+                মাননীয়/মাননীয়া প্রধান,<br>
+                সাউথ বাওয়ালী গ্রাম পঞ্চায়েত,<br>
+                বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
+              </div>
             </div>
-          </div>
 
-          <div style="margin:6px 0; font-weight:700;">
-            বিষয়: VB-G RAM G প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের (Unskilled Work) জন্য যৌথ আবেদন।
-          </div>
+            <div style="margin:8px 0; font-weight:700;">
+              বিষয়: VB-G RAM G প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের (Unskilled Work) জন্য যৌথ আবেদন।
+            </div>
 
-          <p style="margin:4px 0 8px; text-align:justify;">
-            মহাশয়/মহাশয়া, আমরা নিচে স্বাক্ষরকারীগণ এই গ্রাম পঞ্চায়েতের নিবন্ধিত বাসিন্দা। আমাদের প্রত্যেকের বৈধ গ্রামীণ রোজগার গ্যারান্টি কার্ড (Job Card) রয়েছে। আমরা এই প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের কাজে করতে ইচ্ছুক। আমাদের প্রয়োজনীয় বিবরণ নিচে দেওয়া হলো:
-          </p>
+            <p style="margin:4px 0 8px; text-align:justify;">
+              মহাশয়/মহাশয়া, আমরা নিচে স্বাক্ষরকারীগণ এই গ্রাম পঞ্চায়েতের নিবন্ধিত বাসিন্দা। আমাদের প্রত্যেকের বৈধ গ্রামীণ রোজগার গ্যারান্টি কার্ড (Job Card) রয়েছে। আমরা এই প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের কাজে করতে ইচ্ছুক। আমাদের প্রয়োজনীয় বিবরণ নিচে দেওয়া হলো:
+            </p>
+          </div>
 
           <table class="a4-table">
             <thead>
@@ -1703,31 +1717,33 @@
             </tbody>
           </table>
 
-          <p style="margin:8px 0;">
-            আমরা সকলেই আগামী ${fromStr} তারিখ হতে ${toStr} তারিখ পর্যন্ত (মোট ${daysStr} দিন) কাজে করতে প্রস্তুত।
-          </p>
+          <div>
+            <p style="margin:8px 0;">
+              আমরা সকলেই আগামী ${fromStr} তারিখ হতে ${toStr} তারিখ পর্যন্ত (মোট ${daysStr} দিন) কাজে করতে প্রস্তুত।
+            </p>
 
-          <div class="a4-sign-row">
-            <div>
-              তারিখ: ${appDateStr}<br><br>
-              স্থান: <strong>${data.place || '____________________'}</strong>
+            <div class="a4-sign-row">
+              <div>
+                তারিখ: ${appDateStr}<br><br>
+                স্থান: <strong>${data.place || '____________________'}</strong>
+              </div>
+              <div style="text-align:center; padding-top:20px;">
+                ___________________________________<br>
+                আবেদনকারীদের পক্ষের প্রতিনিধির স্বাক্ষর
+              </div>
             </div>
-            <div style="text-align:center; padding-top:18px;">
-              ___________________________________<br>
-              আবেদনকারীদের পক্ষের প্রতিনিধির স্বাক্ষর
+
+            <div class="a4-cutline"></div>
+
+            <div class="a4-receipt-title">[গ্রাম পঞ্চায়েত কার্যালয়ের ব্যবহারার্থ - আবেদনপত্র প্রাপ্তি রসিদ]</div>
+            <p style="margin:4px 0 22px;">
+              উপরোক্ত <strong>${countStr}</strong> জন আবেদনকারীর যৌথ কাজের আবেদনপত্রটি (Form 4A) আজ ${receiptDateStr} তারিখে গ্রাম পঞ্চায়েত কার্যালয়ে গ্রহণ করা হলো।
+            </p>
+
+            <div class="a4-sign-row">
+              <div>আবেদন গ্রহণকারীর নাম: ________________________</div>
+              <div>আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________</div>
             </div>
-          </div>
-
-          <div class="a4-cutline"></div>
-
-          <div class="a4-receipt-title">[গ্রাম পঞ্চায়েত কার্যালয়ের ব্যবহারার্থ - আবেদনপত্র প্রাপ্তি রসিদ]</div>
-          <p style="margin:4px 0 18px;">
-            উপরোক্ত <strong>${countStr}</strong> জন আবেদনকারীর যৌথ কাজের আবেদনপত্রটি (Form 4A) আজ ${receiptDateStr} তারিখে গ্রাম পঞ্চায়েত কার্যালয়ে গ্রহণ করা হলো।
-          </p>
-
-          <div class="a4-sign-row">
-            <div>আবেদন গ্রহণকারীর নাম: ________________________</div>
-            <div>আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________</div>
           </div>
         </div>
       `;
