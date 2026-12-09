@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VBGRAMG Supervisor Desk</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #0d47a1;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    header .sub { font-size: 11px; opacity: 0.85; }
+    .btn-logout {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(27,94,32,0.15); }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-blue { background: var(--accent); }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-full { width: 100%; }
+
+    .village-checkbox-box {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+      background: #f9fafb;
+      margin-bottom: 12px;
+    }
+    .v-chk-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .v-chk-item:last-child { border-bottom: none; }
+    .v-chk-item input { width: 17px; height: 17px; margin: 0; cursor: pointer; }
+
+    .login-box { max-width: 400px; margin: 40px auto; }
+    .role-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .role-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      background: #f9fafb;
+      user-select: none;
+    }
+    .role-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+    .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc; transition: .3s; border-radius: 28px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background-color: white; transition: .3s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(24px); }
+
+    .search-box {
+      position: sticky;
+      top: 58px;
+      background: var(--bg);
+      padding: 10px 0;
+      z-index: 90;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 15px;
+      font-size: 16px;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 0 !important;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 2px 6px;
+      font-weight: 600;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .worker-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+    .worker-card.blocked {
+      border-left-color: var(--danger);
+      background: #fffafa;
+    }
+    .wc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wc-jc { font-size: 13px; font-weight: 700; color: var(--accent); background: #eff6ff; padding: 3px 8px; border-radius: 5px; }
+    .wc-appno { font-size: 12px; font-weight: 700; background: #f3f4f6; padding: 3px 8px; border-radius: 5px; }
+    .wc-name { font-size: 16px; font-weight: 700; margin: 8px 0 2px; color: #111827; }
+    .wc-aadhaar { font-size: 13px; color: #4b5563; margin-bottom: 6px; }
+    .wc-family {
+      font-size: 12px;
+      background: #f9fafb;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: #374151;
+      margin-top: 6px;
+      border: 1px dashed #d1d5db;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-top: 6px;
+    }
+    .badge-ok { background: var(--primary-light); color: var(--primary); }
+    .badge-no { background: var(--danger-light); color: var(--danger); }
+    .badge-admin { background: #fef3c7; color: #92400e; }
+    .tag-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin: 2px 3px 2px 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #f3f4f6; font-weight: 700; }
+
+    .locked-screen {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #fecaca;
+      margin-top: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-size: 14px; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>VBGRAMG Supervisor Desk</h1>
+    <div class="sub" id="headerSub">Field & Admin Portal</div>
+  </div>
+  <button class="btn-logout hidden" id="btnLogout">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN VIEW -->
+  <div id="viewLogin" class="card login-box">
+    <div class="role-tabs">
+      <div class="role-tab active" id="tabSup" onclick="setLoginRole('supervisor')">Supervisor Login</div>
+      <div class="role-tab" id="tabAdm" onclick="setLoginRole('admin')">Admin Login</div>
+    </div>
+    <label>Email ID</label>
+    <input type="email" id="loginEmail" placeholder="Enter your email" />
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="Enter password" />
+    <button class="btn btn-full" id="btnLogin">Login</button>
+    <p id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px;"></p>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="viewAdmin" class="hidden">
+    
+    <!-- Master Control Switch -->
+    <div class="card">
+      <h2>1. Supervisor List Control</h2>
+      <div class="switch-row">
+        <div>
+          <strong style="font-size:15px;">Supervisor App Access</strong>
+          <div style="font-size:12px; color:var(--muted);">Turn ON to allow supervisors to view & search the list</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAppActive" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="lastUpdatedInfo" style="font-size:12px; color:var(--primary); margin-top:6px; font-weight:600;"></div>
+    </div>
+
+    <!-- Upload Portal Excel -->
+    <div class="card">
+      <h2>2. Weekly Job Card List Upload (.xls / .xlsx)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Upload portal Aadhaar/ABPS Status report directly. The system will automatically detect Village Codes from Job Card Numbers.
+      </p>
+      <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" style="margin-bottom:12px;" />
+      <div id="uploadPreview" class="hidden" style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;"></div>
+      <button class="btn btn-blue" id="btnUploadData" disabled>Sync & Publish to App</button>
+    </div>
+
+    <!-- Village Code Names Mapping -->
+    <div class="card">
+      <h2>3. Village Code & Name Mapping</h2>
+      <div class="grid-2">
+        <div>
+          <label>Village Code (Prefix)</label>
+          <input type="text" id="mapCode" placeholder="e.g. WB-16-007-011-001" />
+        </div>
+        <div>
+          <label>Village Name</label>
+          <input type="text" id="mapName" placeholder="e.g. South Baoli" />
+        </div>
+      </div>
+      <button class="btn" id="btnSaveVillage">Save Village Name</button>
+      <div id="villageListDisplay" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Direct User Creation & Role Management -->
+    <div class="card">
+      <h2>4. Create User & Assign Role / Village(s)</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">
+        Create a new Login ID directly from here and choose whether the user is a <b>Supervisor</b> or an <b>Admin</b>.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label>Full Name</label>
+          <input type="text" id="userFullName" placeholder="e.g. Rahul Das" />
+        </div>
+        <div>
+          <label>Select User Role</label>
+          <select id="userRoleSelect" onchange="toggleVillageSelectorOnRole()">
+            <option value="supervisor">Supervisor (Field User)</option>
+            <option value="admin">Admin (Full Control)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Login Email ID</label>
+          <input type="email" id="userEmail" placeholder="e.g. rahul@vbgramg.com" />
+        </div>
+        <div>
+          <label>Password (Min 6 characters)</label>
+          <input type="text" id="userPassword" placeholder="Set password (leave blank if editing)" />
+        </div>
+      </div>
+
+      <div id="villageSelectionSection">
+        <label>Assign Village(s) to this Supervisor</label>
+        <div id="supVillageCheckboxes" class="village-checkbox-box">
+          <span style="font-size:13px; color:var(--muted);">No villages available yet. Upload list or add village code first.</span>
+        </div>
+      </div>
+
+      <button class="btn" id="btnCreateOrUpdateUser">Create / Save User</button>
+      <div id="userListDisplay" style="margin-top:16px; overflow-x:auto;"></div>
+    </div>
+
+  </div>
+
+  <!-- SUPERVISOR VIEW -->
+  <div id="viewSupervisor" class="hidden">
+    <div id="supLockedBanner" class="locked-screen hidden">
+      <h3 style="color:var(--danger); margin-top:0;">List Temporarily Locked by Admin</h3>
+      <p style="font-size:14px; color:var(--muted);">
+        Weekly data update is currently in progress. Please check again once Admin opens the list.
+      </p>
+      <button class="btn btn-blue" onclick="loadSupervisorDashboard()">Refresh Status</button>
+    </div>
+
+    <div id="supUntaggedBanner" class="locked-screen hidden">
+      <h3 style="color:var(--danger); margin-top:0;">No Village Assigned</h3>
+      <p style="font-size:14px; color:var(--muted);">
+        Your ID is currently untagged or blocked. Please contact Admin.
+      </p>
+    </div>
+
+    <div id="supActiveArea" class="hidden">
+      <div class="search-box">
+        <div id="supVillageSelectorWrap" class="hidden" style="margin-bottom:8px;">
+          <select id="supActiveVillageDropdown" style="margin-bottom:0; font-weight:600; background:#fff; border-color:var(--accent);"></select>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search Job Card No (e.g. 104) or Aadhaar / Portal Name..." />
+        <div class="stats-bar">
+          <span id="supVillageLabel">Village: Loading...</span>
+          <span id="searchCountLabel">Showing 0 workers</span>
+        </div>
+      </div>
+      <div id="workerResults"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB5EQB0lZ7JZe_cApRwnecXyeCg26X-sug",
+    authDomain: "vbgramg-supervisor-desk.firebaseapp.com",
+    projectId: "vbgramg-supervisor-desk",
+    storageBucket: "vbgramg-supervisor-desk.firebasestorage.app",
+    messagingSenderId: "168224588125",
+    appId: "1:168224588125:web:b44b5ea56675a73a0da8b4"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // Secondary Firebase App instance so Admin can create new users without getting logged out
+  const secondaryApp = firebase.initializeApp(firebaseConfig, "SecondaryUserCreator");
+  const secondaryAuth = secondaryApp.auth();
+
+  // Primary Master Admin (Always allowed even before DB entry)
+  const MASTER_ADMIN = 'gpsbawali@gmail.com';
+
+  let selectedRole = localStorage.getItem('vb_role') || 'supervisor';
+  let parsedVillagesData = {};
+  let currentVillageWorkers = [];
+  let familyMap = {};
+  let vNameGlobalMap = {};
+
+  function setLoginRole(role) {
+    selectedRole = role;
+    localStorage.setItem('vb_role', role);
+    document.getElementById('tabSup').classList.toggle('active', role === 'supervisor');
+    document.getElementById('tabAdm').classList.toggle('active', role === 'admin');
+  }
+  setLoginRole(selectedRole);
+
+  window.toggleVillageSelectorOnRole = () => {
+    const roleVal = document.getElementById('userRoleSelect').value;
+    document.getElementById('villageSelectionSection').classList.toggle('hidden', roleVal === 'admin');
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  document.getElementById('btnLogin').addEventListener('click', async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = '';
+    if (!email || !pass) { errEl.textContent = 'Please enter email and password.'; return; }
+    try {
+      await auth.signInWithEmailAndPassword(email, pass);
+    } catch (e) {
+      errEl.textContent = 'Login failed: ' + e.message;
+    }
+  });
+
+  document.getElementById('btnLogout').addEventListener('click', () => auth.signOut());
+
+  auth.onAuthStateChanged(async (user) => {
+    const viewLogin = document.getElementById('viewLogin');
+    const viewAdmin = document.getElementById('viewAdmin');
+    const viewSup = document.getElementById('viewSupervisor');
+    const btnLogout = document.getElementById('btnLogout');
+
+    if (!user) {
+      viewLogin.classList.remove('hidden');
+      viewAdmin.classList.add('hidden');
+      viewSup.classList.add('hidden');
+      btnLogout.classList.add('hidden');
+      document.getElementById('headerSub').textContent = 'Field & Admin Portal';
+      return;
+    }
+
+    viewLogin.classList.add('hidden');
+    btnLogout.classList.remove('hidden');
+
+    const userEmail = user.email.toLowerCase();
+
+    try {
+      const userDoc = await db.collection('users').doc(userEmail).get();
+      let userData = userDoc.exists ? userDoc.data() : null;
+
+      // Auto-register Master Admin in users collection if first time
+      if (!userData && userEmail === MASTER_ADMIN) {
+        userData = { email: userEmail, name: 'Master Admin', role: 'admin', village_codes: [] };
+        await db.collection('users').doc(userEmail).set(userData);
+      }
+
+      const isAdminUser = (userEmail === MASTER_ADMIN) || (userData && userData.role === 'admin');
+
+      if (isAdminUser && selectedRole === 'admin') {
+        viewAdmin.classList.remove('hidden');
+        viewSup.classList.add('hidden');
+        document.getElementById('headerSub').textContent = (userData?.name || 'Admin') + ' (Admin Panel)';
+        await loadAdminPanel();
+      } else {
+        // Supervisor View (or Admin testing Supervisor View)
+        viewSup.classList.remove('hidden');
+        viewAdmin.classList.add('hidden');
+        if (userData && (userData.role === 'supervisor' || isAdminUser)) {
+          document.getElementById('headerSub').textContent = userData.name + ' (Supervisor)';
+          await loadSupervisorDashboard(userData);
+        } else {
+          document.getElementById('headerSub').textContent = userEmail + ' (Access Denied)';
+          document.getElementById('supUntaggedBanner').classList.remove('hidden');
+          document.getElementById('supActiveArea').classList.add('hidden');
+          document.getElementById('supLockedBanner').classList.add('hidden');
+        }
+      }
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  });
+
+  // ================= ADMIN FUNCTIONS =================
+  async function loadAdminPanel() {
+    const ctrlSnap = await db.collection('app_settings').doc('control').get();
+    if (ctrlSnap.exists) {
+      const data = ctrlSnap.data();
+      document.getElementById('toggleAppActive').checked = !!data.is_active;
+      if (data.updated_at) {
+        document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + data.updated_at;
+      }
+    }
+    await renderVillagesAndUsers();
+  }
+
+  document.getElementById('toggleAppActive').addEventListener('change', async (e) => {
+    const isActive = e.target.checked;
+    await db.collection('app_settings').doc('control').set({ is_active: isActive }, { merge: true });
+    showToast(isActive ? 'Supervisor List UNLOCKED (Live)' : 'Supervisor List LOCKED');
+  });
+
+  document.getElementById('excelFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const data = evt.target.result;
+      const workbook = XLSX.read(data, { type: 'binary' });
+      const sheetName = workbook.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+
+      parsedVillagesData = {};
+      let validCount = 0;
+
+      rows.forEach(r => {
+        const getVal = (candidates) => {
+          for (let k of Object.keys(r)) {
+            const cleanK = k.trim().toLowerCase();
+            if (candidates.includes(cleanK)) return String(r[k]).trim();
+          }
+          return '';
+        };
+
+        const jc = getVal(['job card no.', 'job card no', 'jobcard no']);
+        if (!jc || !jc.includes('/')) return;
+
+        const vCode = jc.split('/')[0].trim();
+        const worker = {
+          jc: jc,
+          appNo: getVal(['applicant no.', 'applicant no']),
+          name: getVal(['applicant name']),
+          gender: getVal(['gender']),
+          aadhaarName: getVal(['name as per aadhaar card', 'name as per aadhaar']),
+          abps: getVal(['enabled for abps ?', 'enabled for abps']),
+          ekyc: getVal(['ekyc done ?', 'ekyc done'])
+        };
+
+        if (!parsedVillagesData[vCode]) parsedVillagesData[vCode] = [];
+        parsedVillagesData[vCode].push(worker);
+        validCount++;
+      });
+
+      const vCodes = Object.keys(parsedVillagesData);
+      const previewEl = document.getElementById('uploadPreview');
+      previewEl.classList.remove('hidden');
+      previewEl.innerHTML = `<strong>File Ready:</strong> Found <b>${validCount}</b> workers across <b>${vCodes.length}</b> village(s):<br>` +
+        vCodes.map(c => `• <code>${c}</code>: ${parsedVillagesData[c].length} workers`).join('<br>');
+      
+      document.getElementById('btnUploadData').disabled = validCount === 0;
+    };
+    reader.readAsBinaryString(file);
+  });
+
+  document.getElementById('btnUploadData').addEventListener('click', async () => {
+    const btn = document.getElementById('btnUploadData');
+    btn.disabled = true;
+    btn.textContent = 'Uploading to Firebase...';
+
+    try {
+      const nowStr = new Date().toLocaleString('en-IN');
+      const vCodes = Object.keys(parsedVillagesData);
+
+      for (const code of vCodes) {
+        const safeDocId = code.replace(/[^a-zA-Z0-9_-]/g, '_');
+        await db.collection('village_data').doc(safeDocId).set({
+          village_code: code,
+          updated_at: nowStr,
+          workers: parsedVillagesData[code]
+        });
+
+        const vnRef = db.collection('village_names').doc(safeDocId);
+        const vnSnap = await vnRef.get();
+        if (!vnSnap.exists) {
+          await vnRef.set({ code: code, name: code });
+        }
+      }
+
+      await db.collection('app_settings').doc('control').set({
+        updated_at: nowStr,
+        version: Date.now()
+      }, { merge: true });
+
+      document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + nowStr;
+      showToast('Successfully updated ' + vCodes.length + ' village(s)!');
+      await renderVillagesAndUsers();
+    } catch (err) {
+      alert('Upload Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sync & Publish to App';
+    }
+  });
+
+  document.getElementById('btnSaveVillage').addEventListener('click', async () => {
+    const code = document.getElementById('mapCode').value.trim();
+    const name = document.getElementById('mapName').value.trim();
+    if (!code || !name) { showToast('Enter both Village Code and Name'); return; }
+    const safeId = code.replace(/[^a-zA-Z0-9_-]/g, '_');
+    await db.collection('village_names').doc(safeId).set({ code, name });
+    document.getElementById('mapCode').value = '';
+    document.getElementById('mapName').value = '';
+    showToast('Village Name Saved');
+    await renderVillagesAndUsers();
+  });
+
+  // Create or Update User directly from Admin Panel
+  document.getElementById('btnCreateOrUpdateUser').addEventListener('click', async () => {
+    const name = document.getElementById('userFullName').value.trim();
+    const role = document.getElementById('userRoleSelect').value;
+    const email = document.getElementById('userEmail').value.trim().toLowerCase();
+    const password = document.getElementById('userPassword').value.trim();
+    const checkedBoxes = document.querySelectorAll('.v-chk-input:checked');
+    const selectedVillages = role === 'supervisor' ? Array.from(checkedBoxes).map(cb => cb.value) : [];
+
+    if (!name || !email) {
+      showToast('Please enter Full Name and Email ID');
+      return;
+    }
+    if (role === 'supervisor' && selectedVillages.length === 0) {
+      showToast('Select at least 1 Village for Supervisor');
+      return;
+    }
+
+    const btn = document.getElementById('btnCreateOrUpdateUser');
+    btn.disabled = true;
+    btn.textContent = 'Saving User...';
+
+    try {
+      // If password is provided, create Auth account via secondaryApp (so Admin stays logged in)
+      if (password) {
+        if (password.length < 6) {
+          throw new Error('Password must be at least 6 characters.');
+        }
+        try {
+          await secondaryAuth.createUserWithEmailAndPassword(email, password);
+          await secondaryAuth.signOut();
+        } catch (authErr) {
+          if (authErr.code !== 'auth/email-already-in-use') {
+            throw authErr;
+          }
+          // If email already exists in Auth, just update their role/villages in Firestore
+        }
+      }
+
+      await db.collection('users').doc(email).set({
+        email,
+        name,
+        role,
+        village_codes: selectedVillages
+      });
+
+      document.getElementById('userFullName').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userPassword').value = '';
+      document.getElementById('userRoleSelect').value = 'supervisor';
+      toggleVillageSelectorOnRole();
+      checkedBoxes.forEach(cb => cb.checked = false);
+
+      showToast(`User saved as ${role.toUpperCase()}!`);
+      await renderVillagesAndUsers();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create / Save User';
+    }
+  });
+
+  window.untagUser = async (email) => {
+    if (email === MASTER_ADMIN) {
+      showToast('Master Admin cannot be removed');
+      return;
+    }
+    if (!confirm('Remove access for ' + email + '? They will no longer see any village or admin panel.')) return;
+    await db.collection('users').doc(email).delete();
+    showToast('User access removed');
+    await renderVillagesAndUsers();
+  };
+
+  window.editUser = async (email) => {
+    const snap = await db.collection('users').doc(email).get();
+    if (!snap.exists) return;
+    const d = snap.data();
+    document.getElementById('userFullName').value = d.name || '';
+    document.getElementById('userEmail').value = d.email || '';
+    document.getElementById('userPassword').value = '';
+    document.getElementById('userRoleSelect').value = d.role || 'supervisor';
+    toggleVillageSelectorOnRole();
+
+    const assigned = d.village_codes || [];
+    document.querySelectorAll('.v-chk-input').forEach(cb => {
+      cb.checked = assigned.includes(cb.value);
+    });
+    document.getElementById('userFullName').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  async function renderVillagesAndUsers() {
+    const vSnap = await db.collection('village_names').get();
+    const chkBoxContainer = document.getElementById('supVillageCheckboxes');
+    
+    let vHtml = '<table><tr><th>Village Code</th><th>Village Name</th></tr>';
+    let chkHtml = '';
+    vNameGlobalMap = {};
+
+    vSnap.forEach(d => {
+      const v = d.data();
+      vNameGlobalMap[v.code] = v.name;
+      vHtml += `<tr><td>${v.code}</td><td>${v.name}</td></tr>`;
+      chkHtml += `
+        <label class="v-chk-item">
+          <input type="checkbox" class="v-chk-input" value="${v.code}" />
+          <span><strong>${v.name}</strong> (${v.code})</span>
+        </label>`;
+    });
+    vHtml += '</table>';
+
+    document.getElementById('villageListDisplay').innerHTML = vSnap.empty ? '' : vHtml;
+    chkBoxContainer.innerHTML = vSnap.empty ? '<span style="font-size:13px; color:var(--muted);">No villages available yet.</span>' : chkHtml;
+
+    const uSnap = await db.collection('users').get();
+    let uHtml = '<table><tr><th>User</th><th>Role</th><th>Assigned Village(s)</th><th>Action</th></tr>';
+    uSnap.forEach(d => {
+      const u = d.data();
+      const isAdm = u.role === 'admin';
+      const roleBadge = isAdm 
+        ? `<span class="badge badge-admin">ADMIN</span>` 
+        : `<span class="badge badge-ok">SUPERVISOR</span>`;
+
+      let vCol = 'All (Full Access)';
+      if (!isAdm) {
+        const codes = u.village_codes || [];
+        vCol = codes.map(c => {
+          const label = vNameGlobalMap[c] && vNameGlobalMap[c] !== c ? `${vNameGlobalMap[c]} (${c})` : c;
+          return `<span class="tag-pill">${label}</span>`;
+        }).join(' ');
+      }
+
+      uHtml += `
+        <tr>
+          <td><strong>${u.name}</strong><br><span style="font-size:11px; color:var(--muted);">${u.email}</span></td>
+          <td>${roleBadge}</td>
+          <td>${vCol}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-blue btn-sm" onclick="editUser('${u.email}')">Edit</button>
+            ${u.email !== MASTER_ADMIN ? `<button class="btn btn-danger btn-sm" onclick="untagUser('${u.email}')">Remove</button>` : ''}
+          </td>
+        </tr>`;
+    });
+    uHtml += '</table>';
+    document.getElementById('userListDisplay').innerHTML = uSnap.empty ? '' : uHtml;
+  }
+
+  // ================= SUPERVISOR FUNCTIONS =================
+  window.loadSupervisorDashboard = async (userInfoArg) => {
+    const user = auth.currentUser;
+    if (!user) return;
+    let userInfo = userInfoArg;
+    if (!userInfo) {
+      const s = await db.collection('users').doc(user.email.toLowerCase()).get();
+      if (!s.exists) {
+        document.getElementById('supUntaggedBanner').classList.remove('hidden');
+        document.getElementById('supActiveArea').classList.add('hidden');
+        return;
+      }
+      userInfo = s.data();
+    }
+
+    const ctrlSnap = await db.collection('app_settings').doc('control').get();
+    const ctrl = ctrlSnap.exists ? ctrlSnap.data() : { is_active: false };
+
+    if (!ctrl.is_active) {
+      document.getElementById('supLockedBanner').classList.remove('hidden');
+      document.getElementById('supActiveArea').classList.add('hidden');
+      return;
+    }
+
+    document.getElementById('supLockedBanner').classList.add('hidden');
+    document.getElementById('supUntaggedBanner').classList.add('hidden');
+    document.getElementById('supActiveArea').classList.remove('hidden');
+
+    // Load all village names
+    const vnSnap = await db.collection('village_names').get();
+    vNameGlobalMap = {};
+    const allVCodes = [];
+    vnSnap.forEach(d => { 
+      vNameGlobalMap[d.data().code] = d.data().name; 
+      allVCodes.push(d.data().code);
+    });
+
+    // If Admin is previewing Supervisor screen, show all villages; otherwise show assigned villages
+    const assignedCodes = (userInfo.role === 'admin') ? allVCodes : (userInfo.village_codes || []);
+    if (assignedCodes.length === 0) {
+      document.getElementById('supUntaggedBanner').classList.remove('hidden');
+      document.getElementById('supActiveArea').classList.add('hidden');
+      return;
+    }
+
+    const dropdownWrap = document.getElementById('supVillageSelectorWrap');
+    const dropdown = document.getElementById('supActiveVillageDropdown');
+
+    if (assignedCodes.length > 1) {
+      dropdownWrap.classList.remove('hidden');
+      dropdown.innerHTML = assignedCodes.map(c => {
+        const label = vNameGlobalMap[c] && vNameGlobalMap[c] !== c ? `${vNameGlobalMap[c]} (${c})` : c;
+        return `<option value="${c}">${label}</option>`;
+      }).join('');
+      dropdown.onchange = () => loadSingleVillageWorkers(dropdown.value);
+    } else {
+      dropdownWrap.classList.add('hidden');
+    }
+
+    await loadSingleVillageWorkers(assignedCodes[0]);
+  };
+
+  async function loadSingleVillageWorkers(vCode) {
+    const safeVId = vCode.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const vDisplayName = vNameGlobalMap[vCode] && vNameGlobalMap[vCode] !== vCode ? `${vNameGlobalMap[vCode]} (${vCode})` : vCode;
+    document.getElementById('supVillageLabel').textContent = 'Village: ' + vDisplayName;
+    document.getElementById('searchInput').value = '';
+
+    const vDataSnap = await db.collection('village_data').doc(safeVId).get();
+    if (!vDataSnap.exists) {
+      currentVillageWorkers = [];
+      document.getElementById('workerResults').innerHTML = '<div class="card">No data uploaded for this village yet.</div>';
+      document.getElementById('searchCountLabel').textContent = '0 workers';
+      return;
+    }
+
+    currentVillageWorkers = vDataSnap.data().workers || [];
+    
+    familyMap = {};
+    currentVillageWorkers.forEach(w => {
+      if (!familyMap[w.jc]) familyMap[w.jc] = [];
+      familyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
+    });
+
+    renderWorkers(currentVillageWorkers.slice(0, 50), currentVillageWorkers.length);
+  }
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) {
+      renderWorkers(currentVillageWorkers.slice(0, 50), currentVillageWorkers.length);
+      return;
+    }
+
+    const matched = currentVillageWorkers.filter(w => {
+      const jcFull = (w.jc || '').toLowerCase();
+      const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+      const pName = (w.name || '').toLowerCase();
+      const aName = (w.aadhaarName || '').toLowerCase();
+
+      return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
+    });
+
+    renderWorkers(matched, matched.length, true);
+  });
+
+  function renderWorkers(list, totalCount, isSearching = false) {
+    const container = document.getElementById('workerResults');
+    const countLabel = document.getElementById('searchCountLabel');
+    
+    if (isSearching) {
+      countLabel.textContent = `Found ${totalCount} matching worker(s)`;
+    } else {
+      countLabel.textContent = `Showing first ${list.length} of ${totalCount} workers`;
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching Job Card or Name found.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(w => {
+      const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
+      const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
+      const isEligible = isAbpsOk && isEkycOk;
+
+      let statusHtml = '';
+      if (isEligible) {
+        statusHtml = `<span class="badge badge-ok">✓ Eligible (ABPS & eKyc OK)</span>`;
+      } else {
+        const reasons = [];
+        if (!isAbpsOk) reasons.push('ABPS Pending');
+        if (!isEkycOk) reasons.push('eKyc Pending');
+        statusHtml = `<span class="badge badge-no">✕ Not Eligible: ${reasons.join(' & ')}</span>`;
+      }
+
+      const famMembers = (familyMap[w.jc] || []).join(' | ');
+
+      return `
+        <div class="worker-card ${isEligible ? '' : 'blocked'}">
+          <div class="wc-top">
+            <span class="wc-jc">${w.jc}</span>
+            <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
+          </div>
+          <div class="wc-name">${w.aadhaarName || w.name}</div>
+          <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
+          ${statusHtml}
+          <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
+        </div>
+      `;
+    }).join('');
+  }
+</script>
+</body>
+</html>
