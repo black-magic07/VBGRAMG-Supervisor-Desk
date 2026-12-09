@@ -88,7 +88,7 @@
       gap: 6px;
     }
     .btn:hover { opacity: 0.92; }
-    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.7; }
     .btn-blue { background: var(--accent); }
     .btn-danger { background: var(--danger); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
@@ -172,6 +172,24 @@
       font-weight: 600;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .page-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
     }
 
     .worker-card {
@@ -387,7 +405,15 @@
           <span id="searchCountLabel">Showing 0 workers</span>
         </div>
       </div>
+
       <div id="workerResults"></div>
+
+      <!-- Pagination Controls (Prev / Next) -->
+      <div id="paginationBar" class="pagination-bar hidden">
+        <button class="btn btn-blue btn-sm" id="btnPrevPage" onclick="changePage(-1)">« Prev</button>
+        <span class="page-info" id="pageIndicator">Page 1 of 1</span>
+        <button class="btn btn-blue btn-sm" id="btnNextPage" onclick="changePage(1)">Next »</button>
+      </div>
     </div>
   </div>
 
@@ -409,16 +435,17 @@
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  // Secondary Firebase App instance so Admin can create new users without getting logged out
   const secondaryApp = firebase.initializeApp(firebaseConfig, "SecondaryUserCreator");
   const secondaryAuth = secondaryApp.auth();
 
-  // Primary Master Admin (Always allowed even before DB entry)
   const MASTER_ADMIN = 'gpsbawali@gmail.com';
+  const PAGE_SIZE = 50;
 
   let selectedRole = localStorage.getItem('vb_role') || 'supervisor';
   let parsedVillagesData = {};
   let currentVillageWorkers = [];
+  let filteredWorkers = [];
+  let currentPage = 1;
   let familyMap = {};
   let vNameGlobalMap = {};
 
@@ -481,7 +508,6 @@
       const userDoc = await db.collection('users').doc(userEmail).get();
       let userData = userDoc.exists ? userDoc.data() : null;
 
-      // Auto-register Master Admin in users collection if first time
       if (!userData && userEmail === MASTER_ADMIN) {
         userData = { email: userEmail, name: 'Master Admin', role: 'admin', village_codes: [] };
         await db.collection('users').doc(userEmail).set(userData);
@@ -495,7 +521,6 @@
         document.getElementById('headerSub').textContent = (userData?.name || 'Admin') + ' (Admin Panel)';
         await loadAdminPanel();
       } else {
-        // Supervisor View (or Admin testing Supervisor View)
         viewSup.classList.remove('hidden');
         viewAdmin.classList.add('hidden');
         if (userData && (userData.role === 'supervisor' || isAdminUser)) {
@@ -637,7 +662,6 @@
     await renderVillagesAndUsers();
   });
 
-  // Create or Update User directly from Admin Panel
   document.getElementById('btnCreateOrUpdateUser').addEventListener('click', async () => {
     const name = document.getElementById('userFullName').value.trim();
     const role = document.getElementById('userRoleSelect').value;
@@ -660,7 +684,6 @@
     btn.textContent = 'Saving User...';
 
     try {
-      // If password is provided, create Auth account via secondaryApp (so Admin stays logged in)
       if (password) {
         if (password.length < 6) {
           throw new Error('Password must be at least 6 characters.');
@@ -672,7 +695,6 @@
           if (authErr.code !== 'auth/email-already-in-use') {
             throw authErr;
           }
-          // If email already exists in Auth, just update their role/villages in Firestore
         }
       }
 
@@ -812,7 +834,6 @@
     document.getElementById('supUntaggedBanner').classList.add('hidden');
     document.getElementById('supActiveArea').classList.remove('hidden');
 
-    // Load all village names
     const vnSnap = await db.collection('village_names').get();
     vNameGlobalMap = {};
     const allVCodes = [];
@@ -821,7 +842,6 @@
       allVCodes.push(d.data().code);
     });
 
-    // If Admin is previewing Supervisor screen, show all villages; otherwise show assigned villages
     const assignedCodes = (userInfo.role === 'admin') ? allVCodes : (userInfo.village_codes || []);
     if (assignedCodes.length === 0) {
       document.getElementById('supUntaggedBanner').classList.remove('hidden');
@@ -855,8 +875,10 @@
     const vDataSnap = await db.collection('village_data').doc(safeVId).get();
     if (!vDataSnap.exists) {
       currentVillageWorkers = [];
+      filteredWorkers = [];
       document.getElementById('workerResults').innerHTML = '<div class="card">No data uploaded for this village yet.</div>';
       document.getElementById('searchCountLabel').textContent = '0 workers';
+      document.getElementById('paginationBar').classList.add('hidden');
       return;
     }
 
@@ -868,44 +890,74 @@
       familyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
     });
 
-    renderWorkers(currentVillageWorkers.slice(0, 50), currentVillageWorkers.length);
+    filteredWorkers = currentVillageWorkers;
+    currentPage = 1;
+    renderPaginatedWorkers();
   }
 
   document.getElementById('searchInput').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
     if (!q) {
-      renderWorkers(currentVillageWorkers.slice(0, 50), currentVillageWorkers.length);
-      return;
+      filteredWorkers = currentVillageWorkers;
+    } else {
+      filteredWorkers = currentVillageWorkers.filter(w => {
+        const jcFull = (w.jc || '').toLowerCase();
+        const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+        const pName = (w.name || '').toLowerCase();
+        const aName = (w.aadhaarName || '').toLowerCase();
+
+        return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
+      });
     }
-
-    const matched = currentVillageWorkers.filter(w => {
-      const jcFull = (w.jc || '').toLowerCase();
-      const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
-      const pName = (w.name || '').toLowerCase();
-      const aName = (w.aadhaarName || '').toLowerCase();
-
-      return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
-    });
-
-    renderWorkers(matched, matched.length, true);
+    currentPage = 1;
+    renderPaginatedWorkers();
   });
 
-  function renderWorkers(list, totalCount, isSearching = false) {
+  window.changePage = (delta) => {
+    const totalPages = Math.ceil(filteredWorkers.length / PAGE_SIZE) || 1;
+    const nextPage = currentPage + delta;
+    if (nextPage < 1 || nextPage > totalPages) return;
+    currentPage = nextPage;
+    renderPaginatedWorkers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  function renderPaginatedWorkers() {
     const container = document.getElementById('workerResults');
     const countLabel = document.getElementById('searchCountLabel');
-    
-    if (isSearching) {
-      countLabel.textContent = `Found ${totalCount} matching worker(s)`;
-    } else {
-      countLabel.textContent = `Showing first ${list.length} of ${totalCount} workers`;
-    }
+    const paginationBar = document.getElementById('paginationBar');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const btnPrev = document.getElementById('btnPrevPage');
+    const btnNext = document.getElementById('btnNextPage');
 
-    if (list.length === 0) {
+    const total = filteredWorkers.length;
+
+    if (total === 0) {
+      countLabel.textContent = '0 workers found';
+      paginationBar.classList.add('hidden');
       container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching Job Card or Name found.</div>';
       return;
     }
 
-    container.innerHTML = list.map(w => {
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+    const pageSlice = filteredWorkers.slice(startIdx, endIdx);
+
+    countLabel.textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} workers`;
+
+    if (totalPages > 1) {
+      paginationBar.classList.remove('hidden');
+      pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+      btnPrev.disabled = (currentPage === 1);
+      btnNext.disabled = (currentPage === totalPages);
+    } else {
+      paginationBar.classList.add('hidden');
+    }
+
+    container.innerHTML = pageSlice.map(w => {
       const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
       const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
       const isEligible = isAbpsOk && isEkycOk;
