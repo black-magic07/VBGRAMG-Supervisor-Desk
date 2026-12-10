@@ -62,17 +62,19 @@
     .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select {
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       margin-bottom: 12px;
       outline: none;
       background: #fff;
+      font-family: inherit;
     }
-    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(27,94,32,0.15); }
+    textarea { resize: vertical; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(27,94,32,0.15); }
 
     .btn {
       background: var(--primary);
@@ -95,6 +97,59 @@
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
     .btn-full { width: 100%; }
+
+    /* Visual Form Header Placement Guide Box */
+    .logo-placement-guide {
+      border: 2px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .guide-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .guide-header-mockup {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guide-logo-slot {
+      width: 64px;
+      height: 64px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      overflow: hidden;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .guide-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .guide-center-text {
+      text-align: center;
+      flex: 1;
+      font-size: 12px;
+      line-height: 1.35;
+    }
 
     .menu-grid {
       display: grid;
@@ -347,53 +402,78 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .a4-header { text-align: center; margin-bottom: 10px; position: relative; }
+    .a4-header-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .a4-logo-box {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .a4-logo-box img {
+      max-width: 68px;
+      max-height: 68px;
+      object-fit: contain;
+    }
+    .a4-header-center {
+      text-align: center;
+      flex: 1;
+    }
     .a4-page-tag {
       position: absolute;
       right: 0;
-      top: 0;
-      font-size: 11px;
+      top: -12px;
+      font-size: 10.5px;
       font-weight: 700;
       border: 1px solid #000;
-      padding: 2px 6px;
+      padding: 1px 5px;
+      background: #fff;
     }
-    .a4-header h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .a4-header h3 { margin: 2px 0; font-size: 16px; font-weight: 700; }
-    .a4-header p { margin: 2px 0; font-size: 13.5px; font-weight: 600; }
+    .a4-header-center h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .a4-header-center h3 { margin: 2px 0; font-size: 16px; font-weight: 700; }
+    .a4-header-center p { margin: 2px 0; font-size: 13.5px; font-weight: 600; }
     .a4-to-grid {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin: 10px 0;
+      margin: 8px 0;
       font-size: 13px;
     }
     .a4-to-box { flex: 1; }
     .a4-or { font-weight: 700; padding-top: 16px; }
-    .a4-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
     .a4-table th, .a4-table td {
       border: 1px solid #000;
-      padding: 6px 8px;
+      padding: 5px 8px;
       font-size: 13px;
       color: #000;
     }
     .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 34px; }
-    .a4-table td { height: 36px; }
+    .a4-table td { height: 35px; }
     .a4-sign-row {
       display: flex;
       justify-content: space-between;
-      margin-top: 22px;
+      margin-top: 20px;
       font-size: 13px;
     }
     .a4-cutline {
       border-top: 1.5px dashed #000;
-      margin: 18px 0 12px;
+      margin: 16px 0 10px;
     }
     .a4-receipt-title {
       text-align: center;
       font-weight: 700;
       font-size: 14px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       text-decoration: underline;
     }
 
@@ -456,7 +536,7 @@
         padding: 5px 7px !important;
       }
       .a4-table td {
-        height: 35px !important;
+        height: 34px !important;
         padding: 5px 7px !important;
       }
     }
@@ -491,7 +571,7 @@
   <!-- ADMIN VIEW -->
   <div id="viewAdmin" class="hidden">
     
-    <!-- Master Control Switch -->
+    <!-- 1. Master Control Switch -->
     <div class="card">
       <h2>1. Supervisor List Control</h2>
       <div class="switch-row">
@@ -507,7 +587,7 @@
       <div id="lastUpdatedInfo" style="font-size:12px; color:var(--primary); margin-top:6px; font-weight:600;"></div>
     </div>
 
-    <!-- Received Form 4A Applications -->
+    <!-- 2. Received Form 4A Applications -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
         <h2 style="border:none; margin:0; padding:0;">2. Received Form 4A Applications</h2>
@@ -521,9 +601,107 @@
       </div>
     </div>
 
-    <!-- Upload Portal Excel -->
+    <!-- 3. Form 4A Template & Logo Customizer -->
     <div class="card">
-      <h2>3. Weekly Job Card List Upload (.xls / .xlsx)</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h2 style="border:none; margin:0; padding:0;">3. Form 4A Format & Logo Settings</h2>
+        <button class="btn btn-sm btn-outline" onclick="previewCurrentFormTemplate()">👁️ Preview Layout</button>
+      </div>
+
+      <!-- Visual Placement Guide showing exactly where Left & Right Logos appear -->
+      <div class="logo-placement-guide">
+        <div class="guide-title">Live Header & Logo Placement Map (Top of Form 4A)</div>
+        <div class="guide-header-mockup">
+          <div class="guide-logo-slot" id="guideLeftLogoSlot">Left Logo<br>(Optional)</div>
+          <div class="guide-center-text">
+            <strong id="guideTitlePreview" style="font-size:14px;">ফর্ম ৪এ (Form 4A)</strong><br>
+            <strong id="guideSubTitlePreview">VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</strong><br>
+            <span id="guideDescPreview" style="font-size:11px;">[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</span>
+          </div>
+          <div class="guide-logo-slot" id="guideRightLogoSlot">Right Logo<br>(Optional)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Upload Left Logo (e.g. WB Govt / Biswa Bangla)</label>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+            <input type="file" id="inputLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'left')" />
+            <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('left')">Remove</button>
+          </div>
+        </div>
+        <div>
+          <label>Upload Right Logo (e.g. Scheme / GP Logo)</label>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+            <input type="file" id="inputRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'right')" />
+            <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('right')">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label>Form Main Title</label>
+          <input type="text" id="tplTitle" oninput="syncGuideText()" />
+        </div>
+        <div>
+          <label>Scheme / Govt Title</label>
+          <input type="text" id="tplSubTitle" oninput="syncGuideText()" />
+        </div>
+        <div>
+          <label>Form Sub-Heading</label>
+          <input type="text" id="tplFormDesc" oninput="syncGuideText()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Left Recipient Address (BDO / PO)</label>
+          <textarea id="tplLeftTo" rows="3"></textarea>
+        </div>
+        <div>
+          <label>Right Recipient Address (Pradhan / GP)</label>
+          <textarea id="tplRightTo" rows="3"></textarea>
+        </div>
+      </div>
+
+      <label>Subject Line (বিষয়)</label>
+      <input type="text" id="tplSubject" />
+
+      <label>Application Body Paragraph</label>
+      <textarea id="tplBodyText" rows="3"></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label>Applicant Representative Sign Label</label>
+          <input type="text" id="tplRepSignLabel" />
+        </div>
+        <div>
+          <label>Office Receipt Heading</label>
+          <input type="text" id="tplReceiptTitle" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Receipt Receiver Name Label</label>
+          <input type="text" id="tplRecNameLabel" />
+        </div>
+        <div>
+          <label>Receipt Receiver Sign & Seal Label</label>
+          <input type="text" id="tplRecSignLabel" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplate()">💾 Save Form 4A Format & Logos</button>
+        <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset to Default</button>
+      </div>
+    </div>
+
+    <!-- 4. Upload Portal Excel -->
+    <div class="card">
+      <h2>4. Weekly Job Card List Upload (.xls / .xlsx)</h2>
       <p style="font-size:13px; color:var(--muted); margin-top:0;">
         Upload portal Aadhaar/ABPS Status report directly. The system will automatically detect Village Codes from Job Card Numbers.
       </p>
@@ -532,9 +710,9 @@
       <button class="btn btn-blue" id="btnUploadData" disabled>Sync & Publish to App</button>
     </div>
 
-    <!-- Village Code Names Mapping -->
+    <!-- 5. Village Code Names Mapping -->
     <div class="card">
-      <h2>4. Village Code & Name Mapping</h2>
+      <h2>5. Village Code & Name Mapping</h2>
       <div class="grid-2">
         <div>
           <label>Village Code (Prefix)</label>
@@ -549,9 +727,9 @@
       <div id="villageListDisplay" style="margin-top:12px;"></div>
     </div>
 
-    <!-- Direct User Creation & Role Management -->
+    <!-- 6. Direct User Creation & Role Management -->
     <div class="card">
-      <h2>5. Create User & Assign Role / Village(s)</h2>
+      <h2>6. Create User & Assign Role / Village(s)</h2>
       <div class="grid-2">
         <div>
           <label>Full Name</label>
@@ -764,6 +942,25 @@
   const MASTER_ADMIN = 'gpsbawali@gmail.com';
   const PAGE_SIZE = 50;
 
+  // Default Form 4A Template
+  const DEFAULT_FORM_TEMPLATE = {
+    leftLogo: '',
+    rightLogo: '',
+    title: 'ফর্ম ৪এ (Form 4A)',
+    subTitle: 'VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)',
+    formDesc: '[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]',
+    leftTo: 'প্রতি,\nমাননীয়/মাননীয়া সমষ্টি উন্নয়ন আধিকারিক/ প্রগ্রাম অফিসার,\nবজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।',
+    rightTo: 'প্রতি,\nমাননীয়/মাননীয়া প্রধান,\nসাউথ বাওয়ালী গ্রাম পঞ্চায়েত,\nবজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।',
+    subject: 'বিষয়: VB-G RAM G প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের (Unskilled Work) জন্য যৌথ আবেদন।',
+    bodyText: 'মহাশয়/মহাশয়া, আমরা নিচে স্বাক্ষরকারীগণ এই গ্রাম পঞ্চায়েতের নিবন্ধিত বাসিন্দা। আমাদের প্রত্যেকের বৈধ গ্রামীণ রোজগার গ্যারান্টি কার্ড (Job Card) রয়েছে। আমরা এই প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের কাজে করতে ইচ্ছুক। আমাদের প্রয়োজনীয় বিবরণ নিচে দেওয়া হলো:',
+    repSignLabel: 'আবেদনকারীদের পক্ষের প্রতিনিধির স্বাক্ষর',
+    receiptTitle: '[গ্রাম পঞ্চায়েত কার্যালয়ের ব্যবহারার্থ - আবেদনপত্র প্রাপ্তি রসিদ]',
+    recNameLabel: 'আবেদন গ্রহণকারীর নাম: ________________________',
+    recSignLabel: 'আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________'
+  };
+
+  let activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
+
   let selectedRole = localStorage.getItem('vb_role') || 'supervisor';
   let currentUserProfile = null;
   let parsedVillagesData = {};
@@ -812,6 +1009,19 @@
 
   document.getElementById('btnLogout').addEventListener('click', () => auth.signOut());
 
+  async function loadFormTemplateFromDB() {
+    try {
+      const snap = await db.collection('app_settings').doc('form4a_template').get();
+      if (snap.exists) {
+        activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE, ...snap.data() };
+      } else {
+        activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
+      }
+    } catch (e) {
+      console.warn('Template load fallback:', e);
+    }
+  }
+
   auth.onAuthStateChanged(async (user) => {
     const viewLogin = document.getElementById('viewLogin');
     const viewAdmin = document.getElementById('viewAdmin');
@@ -834,6 +1044,7 @@
     const userEmail = user.email.toLowerCase();
 
     try {
+      await loadFormTemplateFromDB();
       const userDoc = await db.collection('users').doc(userEmail).get();
       let userData = userDoc.exists ? userDoc.data() : null;
 
@@ -878,9 +1089,145 @@
         document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + data.updated_at;
       }
     }
+    populateTemplateEditorFields();
     await renderVillagesAndUsers();
     await loadAdminForm4AList();
   }
+
+  // Template & Logo Editor Functions
+  function populateTemplateEditorFields() {
+    document.getElementById('tplTitle').value = activeFormTemplate.title;
+    document.getElementById('tplSubTitle').value = activeFormTemplate.subTitle;
+    document.getElementById('tplFormDesc').value = activeFormTemplate.formDesc;
+    document.getElementById('tplLeftTo').value = activeFormTemplate.leftTo;
+    document.getElementById('tplRightTo').value = activeFormTemplate.rightTo;
+    document.getElementById('tplSubject').value = activeFormTemplate.subject;
+    document.getElementById('tplBodyText').value = activeFormTemplate.bodyText;
+    document.getElementById('tplRepSignLabel').value = activeFormTemplate.repSignLabel;
+    document.getElementById('tplReceiptTitle').value = activeFormTemplate.receiptTitle;
+    document.getElementById('tplRecNameLabel').value = activeFormTemplate.recNameLabel;
+    document.getElementById('tplRecSignLabel').value = activeFormTemplate.recSignLabel;
+    updateLogoGuideSlots();
+    syncGuideText();
+  }
+
+  window.syncGuideText = () => {
+    document.getElementById('guideTitlePreview').textContent = document.getElementById('tplTitle').value || 'ফর্ম ৪এ (Form 4A)';
+    document.getElementById('guideSubTitlePreview').textContent = document.getElementById('tplSubTitle').value || '';
+    document.getElementById('guideDescPreview').textContent = document.getElementById('tplFormDesc').value || '';
+  };
+
+  function updateLogoGuideSlots() {
+    const leftSlot = document.getElementById('guideLeftLogoSlot');
+    const rightSlot = document.getElementById('guideRightLogoSlot');
+    leftSlot.innerHTML = activeFormTemplate.leftLogo
+      ? `<img src="${activeFormTemplate.leftLogo}" alt="Left Logo" />`
+      : 'Left Logo<br>(Optional)';
+    rightSlot.innerHTML = activeFormTemplate.rightLogo
+      ? `<img src="${activeFormTemplate.rightLogo}" alt="Right Logo" />`
+      : 'Right Logo<br>(Optional)';
+  }
+
+  // Resize & compress logo image cleanly so it stays small in Firestore
+  window.handleLogoUpload = (input, side) => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_DIM = 180;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+          else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressedDataUrl = canvas.toDataURL('image/png', 0.85);
+        if (side === 'left') activeFormTemplate.leftLogo = compressedDataUrl;
+        else activeFormTemplate.rightLogo = compressedDataUrl;
+        updateLogoGuideSlots();
+        showToast((side === 'left' ? 'Left' : 'Right') + ' logo loaded! Click Save to publish.');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.removeLogo = (side) => {
+    if (side === 'left') {
+      activeFormTemplate.leftLogo = '';
+      document.getElementById('inputLeftLogo').value = '';
+    } else {
+      activeFormTemplate.rightLogo = '';
+      document.getElementById('inputRightLogo').value = '';
+    }
+    updateLogoGuideSlots();
+    showToast((side === 'left' ? 'Left' : 'Right') + ' logo removed');
+  };
+
+  function collectTemplateFromEditor() {
+    return {
+      leftLogo: activeFormTemplate.leftLogo || '',
+      rightLogo: activeFormTemplate.rightLogo || '',
+      title: document.getElementById('tplTitle').value.trim() || DEFAULT_FORM_TEMPLATE.title,
+      subTitle: document.getElementById('tplSubTitle').value.trim(),
+      formDesc: document.getElementById('tplFormDesc').value.trim(),
+      leftTo: document.getElementById('tplLeftTo').value.trim(),
+      rightTo: document.getElementById('tplRightTo').value.trim(),
+      subject: document.getElementById('tplSubject').value.trim(),
+      bodyText: document.getElementById('tplBodyText').value.trim(),
+      repSignLabel: document.getElementById('tplRepSignLabel').value.trim(),
+      receiptTitle: document.getElementById('tplReceiptTitle').value.trim(),
+      recNameLabel: document.getElementById('tplRecNameLabel').value.trim(),
+      recSignLabel: document.getElementById('tplRecSignLabel').value.trim()
+    };
+  }
+
+  window.saveFormTemplate = async () => {
+    const btn = document.getElementById('btnSaveTemplate');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    try {
+      const updated = collectTemplateFromEditor();
+      await db.collection('app_settings').doc('form4a_template').set(updated);
+      activeFormTemplate = updated;
+      showToast('Form 4A Format & Logos Saved Live!');
+    } catch (err) {
+      alert('Error saving template: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💾 Save Form 4A Format & Logos';
+    }
+  };
+
+  window.resetDefaultTemplate = () => {
+    if (!confirm('Reset all Form 4A texts & logos back to default?')) return;
+    activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
+    populateTemplateEditorFields();
+    showToast('Reset to default (Click Save to apply)');
+  };
+
+  window.previewCurrentFormTemplate = () => {
+    const tempTpl = collectTemplateFromEditor();
+    const dummyData = {
+      from_date: '',
+      to_date: '',
+      total_days: '',
+      app_date: '',
+      place: 'সাউথ বাওয়ালী',
+      workers: [
+        { name: 'SAMPLE APPLICANT 1', jc: 'WB-16-007-011-001/101' },
+        { name: 'SAMPLE APPLICANT 2', jc: 'WB-16-007-011-001/102' }
+      ]
+    };
+    renderForm4APrintSheet(dummyData, tempTpl);
+  };
 
   document.getElementById('toggleAppActive').addEventListener('change', async (e) => {
     const isActive = e.target.checked;
@@ -1537,6 +1884,7 @@
     btn.textContent = 'Saving & Generating PDF...';
 
     try {
+      await loadFormTemplateFromDB();
       const payload = {
         village_code: activeVillageCode,
         supervisor_email: auth.currentUser.email.toLowerCase(),
@@ -1553,7 +1901,7 @@
       await db.collection('form_4a_submissions').add(payload);
       showToast('Form 4A Submitted & Ready to Print!');
       
-      renderForm4APrintSheet(payload);
+      renderForm4APrintSheet(payload, activeFormTemplate);
       
       selectedWorkers4A = [];
       renderForm4ASelectedList();
@@ -1608,13 +1956,14 @@
   };
 
   window.openForm4APreviewById = async (docId) => {
+    await loadFormTemplateFromDB();
     let record = cachedAdminForms.find(x => x.id === docId);
     if (!record) {
       const snap = await db.collection('form_4a_submissions').doc(docId).get();
       if (!snap.exists) return;
       record = snap.data();
     }
-    renderForm4APrintSheet(record);
+    renderForm4APrintSheet(record, activeFormTemplate);
   };
 
   window.closeForm4AModal = () => {
@@ -1632,7 +1981,11 @@
     return `${d}/${m}/${y}`;
   }
 
-  function renderForm4APrintSheet(data) {
+  function nl2br(str) {
+    return (str || '').replace(/\n/g, '<br>');
+  }
+
+  function renderForm4APrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('form4aPrintArea');
     const allWorkers = data.workers || [];
     
@@ -1643,13 +1996,16 @@
     if (chunks.length === 0) chunks.push([]);
 
     const totalPages = chunks.length;
-    document.getElementById('modalTitleText').textContent = `ফর্ম ৪এ (Form 4A) — ${totalPages} Page(s) • Print / Save PDF`;
+    document.getElementById('modalTitleText').textContent = `${tpl.title} — ${totalPages} Page(s) • Print / Save PDF`;
 
     const fromStr = data.from_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.from_date))}</strong>` : '______/_____/২০২____';
     const toStr = data.to_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.to_date))}</strong>` : '______/______/২০২____';
     const daysStr = data.total_days ? `<strong>${toBengaliDigits(data.total_days)}</strong>` : '______';
     const appDateStr = data.app_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.app_date))}</strong>` : '____________________';
     const receiptDateStr = data.app_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.app_date))}</strong>` : '_____/_____/২০২____';
+
+    const leftLogoHtml = tpl.leftLogo ? `<div class="a4-logo-box"><img src="${tpl.leftLogo}" alt="Logo" /></div>` : (tpl.rightLogo ? '<div class="a4-logo-box"></div>' : '');
+    const rightLogoHtml = tpl.rightLogo ? `<div class="a4-logo-box"><img src="${tpl.rightLogo}" alt="Logo" /></div>` : (tpl.leftLogo ? '<div class="a4-logo-box"></div>' : '');
 
     area.innerHTML = chunks.map((chunkWorkers, pageIdx) => {
       const rowsHtml = [];
@@ -1672,35 +2028,26 @@
       return `
         <div class="a4-sheet ${pageBreakClass}">
           <div>
-            <div class="a4-header">
+            <div class="a4-header-wrap">
               ${pageTagHtml}
-              <h2>ফর্ম ৪এ (Form 4A)</h2>
-              <h3>VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</h3>
-              <p>[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</p>
+              ${leftLogoHtml}
+              <div class="a4-header-center">
+                <h2>${tpl.title}</h2>
+                <h3>${tpl.subTitle}</h3>
+                <p>${tpl.formDesc}</p>
+              </div>
+              ${rightLogoHtml}
             </div>
 
             <div class="a4-to-grid">
-              <div class="a4-to-box">
-                প্রতি,<br>
-                মাননীয়/মাননীয়া সমষ্টি উন্নয়ন আধিকারিক/ প্রগ্রাম অফিসার,<br>
-                বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
-              </div>
+              <div class="a4-to-box">${nl2br(tpl.leftTo)}</div>
               <div class="a4-or">অথবা</div>
-              <div class="a4-to-box">
-                প্রতি,<br>
-                মাননীয়/মাননীয়া প্রধান,<br>
-                সাউথ বাওয়ালী গ্রাম পঞ্চায়েত,<br>
-                বজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।
-              </div>
+              <div class="a4-to-box">${nl2br(tpl.rightTo)}</div>
             </div>
 
-            <div style="margin:8px 0; font-weight:700;">
-              বিষয়: VB-G RAM G প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের (Unskilled Work) জন্য যৌথ আবেদন।
-            </div>
+            <div style="margin:6px 0; font-weight:700;">${tpl.subject}</div>
 
-            <p style="margin:4px 0 8px; text-align:justify;">
-              মহাশয়/মহাশয়া, আমরা নিচে স্বাক্ষরকারীগণ এই গ্রাম পঞ্চায়েতের নিবন্ধিত বাসিন্দা। আমাদের প্রত্যেকের বৈধ গ্রামীণ রোজগার গ্যারান্টি কার্ড (Job Card) রয়েছে। আমরা এই প্রকল্পের অধীনে অদক্ষ কায়িক শ্রমের কাজে করতে ইচ্ছুক। আমাদের প্রয়োজনীয় বিবরণ নিচে দেওয়া হলো:
-            </p>
+            <p style="margin:4px 0 6px; text-align:justify;">${tpl.bodyText}</p>
           </div>
 
           <table class="a4-table">
@@ -1718,7 +2065,7 @@
           </table>
 
           <div>
-            <p style="margin:8px 0;">
+            <p style="margin:6px 0;">
               আমরা সকলেই আগামী ${fromStr} তারিখ হতে ${toStr} তারিখ পর্যন্ত (মোট ${daysStr} দিন) কাজে করতে প্রস্তুত।
             </p>
 
@@ -1727,22 +2074,22 @@
                 তারিখ: ${appDateStr}<br><br>
                 স্থান: <strong>${data.place || '____________________'}</strong>
               </div>
-              <div style="text-align:center; padding-top:20px;">
+              <div style="text-align:center; padding-top:18px;">
                 ___________________________________<br>
-                আবেদনকারীদের পক্ষের প্রতিনিধির স্বাক্ষর
+                ${tpl.repSignLabel}
               </div>
             </div>
 
             <div class="a4-cutline"></div>
 
-            <div class="a4-receipt-title">[গ্রাম পঞ্চায়েত কার্যালয়ের ব্যবহারার্থ - আবেদনপত্র প্রাপ্তি রসিদ]</div>
-            <p style="margin:4px 0 22px;">
+            <div class="a4-receipt-title">${tpl.receiptTitle}</div>
+            <p style="margin:4px 0 20px;">
               উপরোক্ত <strong>${countStr}</strong> জন আবেদনকারীর যৌথ কাজের আবেদনপত্রটি (Form 4A) আজ ${receiptDateStr} তারিখে গ্রাম পঞ্চায়েত কার্যালয়ে গ্রহণ করা হলো।
             </p>
 
             <div class="a4-sign-row">
-              <div>আবেদন গ্রহণকারীর নাম: ________________________</div>
-              <div>আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________</div>
+              <div>${tpl.recNameLabel}</div>
+              <div>${tpl.recSignLabel}</div>
             </div>
           </div>
         </div>
