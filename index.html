@@ -94,6 +94,7 @@
     .btn:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.7; }
     .btn-blue { background: var(--accent); }
     .btn-purple { background: #6d28d9; }
+    .btn-amber { background: #d97706; }
     .btn-danger { background: var(--danger); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
@@ -341,6 +342,7 @@
     }
     .badge-ok { background: var(--primary-light); color: var(--primary); }
     .badge-no { background: var(--danger-light); color: var(--danger); }
+    .badge-warn { background: #fef3c7; color: #92400e; }
     .badge-admin { background: #fef3c7; color: #92400e; }
     .tag-pill {
       display: inline-block;
@@ -390,11 +392,31 @@
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 8px;
-      font-size: 14px; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-size: 14px; z-index: 1200; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* ================= ASSIGN WORK MODAL FOR FORM 4B ================= */
+    #assignWork4BModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dialog-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
 
     /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY ================= */
     #formPrintModal {
@@ -519,7 +541,7 @@
         height: auto !important;
         overflow: visible !important;
       }
-      header, .container, #toast, .modal-toolbar {
+      header, .container, #toast, .modal-toolbar, #assignWork4BModal {
         display: none !important;
       }
       #formPrintModal {
@@ -590,7 +612,7 @@
         <div class="switch-row">
           <div>
             <strong style="font-size:15px; color:var(--primary);">Supervisor App Access</strong>
-            <div style="font-size:12px; color:var(--muted);">Turn ON so supervisors can view list & generate Form 4A / 4B</div>
+            <div style="font-size:12px; color:var(--muted);">Turn ON so supervisors can view list & submit Form 4A</div>
             <div id="lastUpdatedInfo" style="font-size:11.5px; color:var(--accent); margin-top:3px; font-weight:600;"></div>
           </div>
           <label class="switch">
@@ -606,8 +628,8 @@
           <p>View Aadhaar Seeded, Authentication, ABPS & eKyc summary report and filter pending workers</p>
         </div>
         <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
-          <h3>📥 Received Form 4A & 4B</h3>
-          <p>Download Form 4A PDF & Form 4B PDF, export Excel, or delete submitted records</p>
+          <h3>📥 Received Form 4A & Generate 4B</h3>
+          <p>View received Form 4A, assign Work Code to generate Form 4B PDF, or export Excel</p>
         </div>
         <div class="menu-tile indigo" onclick="openAdminSubView('works')">
           <h3>🛠️ Work List & Supervisor Tagging</h3>
@@ -663,7 +685,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A & 4B APPLICATIONS -->
+    <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A & GENERATE FORM 4B -->
     <div id="adminReceived4AView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -674,7 +696,10 @@
       </div>
 
       <div class="card">
-        <h2>Received Form 4A & Form 4B Applications</h2>
+        <h2>Received Form 4A & Form 4B Generation</h2>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+          Every received Form 4A automatically carries applicant data to Form 4B. Click <b>"⚡ Generate Form 4B"</b> and select a Work Code to generate Form 4B.
+        </p>
         <div id="adminForm4AList" style="overflow-x:auto;">
           <span style="font-size:13px; color:var(--muted);">Loading submitted list...</span>
         </div>
@@ -714,7 +739,7 @@
           </div>
         </div>
 
-        <label>Tag Supervisor(s) for this Work (Only tagged supervisors will see this work)</label>
+        <label>Tag Supervisor(s) for this Work (Optional)</label>
         <div id="workSupervisorCheckboxes" class="checkbox-scroll-box">
           <span style="font-size:13px; color:var(--muted);">Loading supervisors...</span>
         </div>
@@ -1009,12 +1034,12 @@
             <p>View Aadhaar Seeded, Auth, ABPS & eKyc report and filter pending workers</p>
           </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
-            <h3>📝 Create Form 4A & 4B</h3>
-            <p>Select workers (Job Card No) & Work Code to generate both Form 4A and Form 4B PDFs</p>
+            <h3>📝 Create Form 4A</h3>
+            <p>Select applicants (Job Card No) to generate Form 4A (Work Code optional for Form 4B)</p>
           </div>
           <div class="menu-tile amber" onclick="openSupSubView('my4a')">
             <h3>📂 My Submitted Forms (4A & 4B)</h3>
-            <p>View, download PDF of Form 4A & Form 4B, or delete old records</p>
+            <p>View Form 4A PDF, generate Form 4B by selecting Work Code, or delete old records</p>
           </div>
         </div>
       </div>
@@ -1045,7 +1070,7 @@
         </div>
       </div>
 
-      <!-- 3. CREATE FORM 4A & AUTO FORM 4B SUB-VIEW -->
+      <!-- 3. CREATE FORM 4A SUB-VIEW -->
       <div id="supCreate4AView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
@@ -1060,22 +1085,6 @@
 
           <div id="f4aSelectedList" style="margin-bottom:14px;">
             <span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below (Auto-splits every 10 workers per page).</span>
-          </div>
-
-          <!-- Mandatory Work Code Selection (Auto-fills Work Name) -->
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:12px;">
-            <div class="grid-2">
-              <div>
-                <label style="color:var(--accent);">Select Work Code (কাজের কোড) * [Mandatory]</label>
-                <select id="f4aWorkCodeSelect" onchange="onSupervisorSelectWorkCode()" style="margin-bottom:6px; font-weight:700;">
-                  <option value="">-- Select Work Code --</option>
-                </select>
-              </div>
-              <div>
-                <label style="color:var(--accent);">Work Name (কাজের নাম - Auto-Filled)</label>
-                <input type="text" id="f4aWorkNameDisplay" readonly placeholder="Auto-fills when Work Code is selected" style="background:#f3f4f6; margin-bottom:6px; font-weight:600;" />
-              </div>
-            </div>
           </div>
 
           <!-- Optional Fields -->
@@ -1094,7 +1103,7 @@
             </div>
           </div>
 
-          <div class="grid-3">
+          <div class="grid-2">
             <div>
               <label>আবেদনের তারিখ (App Date - Optional)</label>
               <input type="date" id="f4aAppDate" />
@@ -1103,13 +1112,32 @@
               <label>স্থান / কাজের স্থান (Place - Optional)</label>
               <input type="text" id="f4aPlace" placeholder="Optional" />
             </div>
-            <div>
-              <label>মেমো নং (Form 4B Memo No - Optional)</label>
-              <input type="text" id="f4bMemoNo" placeholder="Optional" />
+          </div>
+
+          <!-- Optional Work Code Selection (Only needed if generating Form 4B right now) -->
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">
+              Optional: Select Work Code only if you also want to generate Form 4B right now (Admin can also generate Form 4B later from Admin Panel)
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>Work Code (Optional)</label>
+                <select id="f4aWorkCodeSelect" onchange="onSupervisorSelectWorkCode()" style="margin-bottom:4px;">
+                  <option value="">-- Skip (Generate Only Form 4A) --</option>
+                </select>
+              </div>
+              <div>
+                <label>Work Name (Auto-Filled)</label>
+                <input type="text" id="f4aWorkNameDisplay" readonly placeholder="Auto-fills on Work Code" style="background:#f3f4f6; margin-bottom:4px;" />
+              </div>
+              <div>
+                <label>Memo No (Form 4B - Optional)</label>
+                <input type="text" id="f4bMemoNo" placeholder="Optional" style="margin-bottom:4px;" />
+              </div>
             </div>
           </div>
 
-          <button class="btn btn-blue btn-full" id="btnSubmitForm4A" onclick="submitAndGenerateBothForms()">Submit & Generate Form 4A + Form 4B</button>
+          <button class="btn btn-blue btn-full" id="btnSubmitForm4A" onclick="submitAndGenerateForm4A()">Submit & Generate Form 4A</button>
         </div>
 
         <div class="card">
@@ -1128,7 +1156,7 @@
         <div class="card">
           <h2>My Submitted Form 4A & Form 4B Applications</h2>
           <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            Download both Form 4A & Form 4B PDFs. Once printed or submitted to office, you can delete old records.
+            View Form 4A PDF anytime. To generate Form 4B, click <b>"⚡ Generate Form 4B"</b> and select the Work Code.
           </p>
           <div id="supSubmitted4AList">
             <span style="font-size:13px; color:var(--muted);">Loading your submitted forms...</span>
@@ -1139,6 +1167,49 @@
     </div>
   </div>
 
+</div>
+
+<!-- ASSIGN WORK CODE MODAL TO GENERATE FORM 4B FROM RECEIVED FORM 4A -->
+<div id="assignWork4BModal" class="hidden">
+  <div class="dialog-card">
+    <h3 style="margin:0 0 8px; color:var(--accent);">Generate Form 4B (ফর্ম ৪-খ)</h3>
+    <p id="assign4BApplicantSummary" style="font-size:12.5px; color:var(--muted); margin-top:0;"></p>
+
+    <label>Select Work Code (কাজের কোড) *</label>
+    <select id="modal4BWorkCodeSelect" onchange="onModal4BWorkSelect()" style="font-weight:700;">
+      <option value="">-- Select Work Code --</option>
+    </select>
+
+    <label>Work Name (কাজের নাম - Auto-Filled)</label>
+    <input type="text" id="modal4BWorkNameDisplay" readonly style="background:#f3f4f6; font-weight:600;" />
+
+    <div class="grid-2">
+      <div>
+        <label>মেমো নং (Memo No - Optional)</label>
+        <input type="text" id="modal4BMemoNo" placeholder="Optional" />
+      </div>
+      <div>
+        <label>কাজের স্থান (Work Site - Optional)</label>
+        <input type="text" id="modal4BPlace" placeholder="Optional" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>কোন তারিখ থেকে (From - Optional)</label>
+        <input type="date" id="modal4BFromDate" />
+      </div>
+      <div>
+        <label>কোন তারিখ পর্যন্ত (To - Optional)</label>
+        <input type="date" id="modal4BToDate" />
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeAssign4BModal()">Cancel</button>
+      <button class="btn btn-purple" id="btnConfirmGenerate4B" onclick="confirmGenerateForm4B()">Generate & Open Form 4B</button>
+    </div>
+  </div>
 </div>
 
 <!-- FORM 4A & 4B PRINT / PDF PREVIEW MODAL -->
@@ -1233,6 +1304,8 @@
   let cachedAdminForms = [];
   let activeModalRecord = null;
   let activeModalType = '4a';
+  let pendingAssign4BRecord = null;
+  let pendingAssign4BCaller = 'admin';
 
   function setLoginRole(role) {
     selectedRole = role;
@@ -1634,7 +1707,7 @@
       const sups = (w.assigned_supervisors || []);
       const supPills = sups.length > 0
         ? sups.map(em => `<span class="tag-pill">${supNameMap[em] || em}</span>`).join(' ')
-        : '<span style="font-size:11px; color:var(--danger);">Not Tagged</span>';
+        : '<span style="font-size:11px; color:var(--muted);">All / Admin</span>';
       html += `
         <tr>
           <td style="font-family:monospace; font-weight:700;">${w.work_code}</td>
@@ -1967,31 +2040,42 @@
     showToast(isActive ? 'Supervisor App UNLOCKED (Live)' : 'Supervisor App LOCKED');
   });
 
+  // ================= ADMIN RECEIVED FORM 4A & GENERATE FORM 4B =================
   window.loadAdminForm4AList = async () => {
     const box = document.getElementById('adminForm4AList');
     const snap = await db.collection('form_4a_submissions').orderBy('created_ts', 'desc').get();
     cachedAdminForms = [];
     if (snap.empty) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A / 4B submitted yet.</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A submitted yet.</span>';
       return;
     }
 
-    let html = '<table><tr><th>Village</th><th>Supervisor</th><th>Work Code & Name</th><th>Workers</th><th>Download / Action</th></tr>';
+    let html = '<table><tr><th>Village & Date</th><th>Supervisor</th><th>Workers</th><th>Work Code / Form 4B Status</th><th>Action</th></tr>';
     snap.forEach(doc => {
       const f = { id: doc.id, ...doc.data() };
       cachedAdminForms.push(f);
       const vLabel = vNameGlobalMap[f.village_code] || f.village_code;
       const totalSheets = Math.ceil(f.workers.length / 10);
+      const has4B = !!(f.work_code && f.work_code.trim());
+
+      const workCol = has4B
+        ? `<span class="badge badge-ok">✓ Form 4B Ready</span><br><span style="font-family:monospace; font-weight:700; font-size:12px;">${f.work_code}</span><br><span style="font-size:11px; color:#374151;">${f.work_name || ''}</span>`
+        : `<span class="badge badge-warn">Form 4B Pending (No Work Code)</span>`;
+
+      const form4BBtn = has4B
+        ? `<button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 4B PDF</button>
+           <button class="btn btn-outline btn-sm" onclick="openAssignWorkModal('${f.id}', 'admin')">Edit 4B</button>`
+        : `<button class="btn btn-amber btn-sm" onclick="openAssignWorkModal('${f.id}', 'admin')">⚡ Generate Form 4B</button>`;
 
       html += `
         <tr>
-          <td>${vLabel}</td>
-          <td><strong>${f.supervisor_name}</strong></td>
-          <td><span style="font-family:monospace; font-weight:700;">${f.work_code || '---'}</span><br><span style="font-size:11.5px; color:#374151;">${f.work_name || ''}</span></td>
+          <td><strong>${vLabel}</strong><br><span style="font-size:11px; color:var(--muted);">${formatDateDisplay(f.app_date, '---')}</span></td>
+          <td>${f.supervisor_name}</td>
           <td><b>${f.workers.length}</b> (${totalSheets}p)</td>
+          <td>${workCol}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-blue btn-sm" onclick="openFormPreviewById('${f.id}', '4a')">📄 4A PDF</button>
-            <button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 4B PDF</button>
+            ${form4BBtn}
             <button class="btn btn-danger btn-sm" onclick="deleteForm4ASubmission('${f.id}', 'admin')">Delete</button>
           </td>
         </tr>`;
@@ -2001,13 +2085,114 @@
   };
 
   window.deleteForm4ASubmission = async (id, caller = 'admin') => {
-    if (!confirm('Are you sure you want to delete this Form 4A & 4B record?')) return;
+    if (!confirm('Are you sure you want to delete this record?')) return;
     await db.collection('form_4a_submissions').doc(id).delete();
     showToast('Record deleted');
     if (caller === 'supervisor') {
       await loadSupervisorSubmittedForms();
     } else {
       await loadAdminForm4AList();
+    }
+  };
+
+  // Open Modal to Assign Work Code & Generate Form 4B from a Received Form 4A
+  window.openAssignWorkModal = async (docId, caller = 'admin') => {
+    await loadAllWorksFromDB();
+    let record = cachedAdminForms.find(x => x.id === docId);
+    if (!record) {
+      const snap = await db.collection('form_4a_submissions').doc(docId).get();
+      if (!snap.exists) return;
+      record = { id: snap.id, ...snap.data() };
+    }
+
+    pendingAssign4BRecord = record;
+    pendingAssign4BCaller = caller;
+
+    const userEmail = auth.currentUser.email.toLowerCase();
+    const isAdm = (userEmail === MASTER_ADMIN) || (currentUserProfile?.role === 'admin') || (caller === 'admin');
+    const availableWorks = isAdm
+      ? allWorksList
+      : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
+
+    const sel = document.getElementById('modal4BWorkCodeSelect');
+    sel.innerHTML = '<option value="">-- Select Work Code --</option>' +
+      availableWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 45)}${w.work_name.length > 45 ? '...' : ''}</option>`).join('');
+
+    sel.value = record.work_code || '';
+    document.getElementById('modal4BWorkNameDisplay').value = record.work_name || '';
+    document.getElementById('modal4BMemoNo').value = record.memo_no || '';
+    document.getElementById('modal4BPlace').value = record.place || (vNameGlobalMap[record.village_code] || '');
+    document.getElementById('modal4BFromDate').value = record.from_date || '';
+    document.getElementById('modal4BToDate').value = record.to_date || '';
+
+    const vName = vNameGlobalMap[record.village_code] || record.village_code;
+    document.getElementById('assign4BApplicantSummary').textContent =
+      `Form 4A from ${vName} • ${record.workers.length} Applicant(s) (${record.workers[0]?.name || ''}${record.workers.length > 1 ? ' + ' + (record.workers.length - 1) + ' more' : ''})`;
+
+    document.getElementById('assignWork4BModal').classList.remove('hidden');
+  };
+
+  window.onModal4BWorkSelect = () => {
+    const code = document.getElementById('modal4BWorkCodeSelect').value;
+    const found = allWorksList.find(w => w.work_code === code);
+    document.getElementById('modal4BWorkNameDisplay').value = found ? found.work_name : '';
+    if (found && found.work_site && !document.getElementById('modal4BPlace').value) {
+      document.getElementById('modal4BPlace').value = found.work_site;
+    }
+  };
+
+  window.closeAssign4BModal = () => {
+    document.getElementById('assignWork4BModal').classList.add('hidden');
+    pendingAssign4BRecord = null;
+  };
+
+  window.confirmGenerateForm4B = async () => {
+    if (!pendingAssign4BRecord) return;
+    const workCode = document.getElementById('modal4BWorkCodeSelect').value.trim();
+    if (!workCode) {
+      showToast('Please select a Work Code to generate Form 4B');
+      return;
+    }
+    const foundWork = allWorksList.find(w => w.work_code === workCode);
+    const workName = foundWork ? foundWork.work_name : document.getElementById('modal4BWorkNameDisplay').value.trim();
+    const memoNo = document.getElementById('modal4BMemoNo').value.trim();
+    const place = document.getElementById('modal4BPlace').value.trim();
+    const fromDate = document.getElementById('modal4BFromDate').value;
+    const toDate = document.getElementById('modal4BToDate').value;
+
+    const btn = document.getElementById('btnConfirmGenerate4B');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+
+    try {
+      const updates = {
+        work_code: workCode,
+        work_name: workName,
+        memo_no: memoNo,
+        place: place,
+        from_date: fromDate,
+        to_date: toDate
+      };
+
+      await db.collection('form_4a_submissions').doc(pendingAssign4BRecord.id).update(updates);
+      const updatedRecord = { ...pendingAssign4BRecord, ...updates };
+
+      closeAssign4BModal();
+      showToast('Form 4B Generated!');
+
+      if (pendingAssign4BCaller === 'supervisor') {
+        await loadSupervisorSubmittedForms();
+      } else {
+        await loadAdminForm4AList();
+      }
+
+      await loadFormTemplateFromDB();
+      openFormPrintModal(updatedRecord, '4b', activeFormTemplate);
+    } catch (err) {
+      alert('Error generating Form 4B: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generate & Open Form 4B';
     }
   };
 
@@ -2026,7 +2211,7 @@
           'Village Code': f.village_code,
           'Village Name': vNameGlobalMap[f.village_code] || f.village_code,
           'Supervisor': f.supervisor_name,
-          'Work Code': f.work_code || '',
+          'Work Code': f.work_code || 'Pending',
           'Work Name': f.work_name || '',
           'Memo No': f.memo_no || '',
           'Sl No': (idx % 10) + 1,
@@ -2311,14 +2496,9 @@
       : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
 
     const sel = document.getElementById('f4aWorkCodeSelect');
-    if (myWorks.length === 0) {
-      sel.innerHTML = '<option value="">No work tagged to you yet (Contact Admin)</option>';
-      document.getElementById('f4aWorkNameDisplay').value = '';
-      return;
-    }
-
-    sel.innerHTML = '<option value="">-- Select Work Code --</option>' +
-      myWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 45)}${w.work_name.length > 45 ? '...' : ''}</option>`).join('');
+    sel.innerHTML = '<option value="">-- Skip (Generate Only Form 4A) --</option>' +
+      myWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 40)}${w.work_name.length > 40 ? '...' : ''}</option>`).join('');
+    document.getElementById('f4aWorkNameDisplay').value = '';
   }
 
   window.onSupervisorSelectWorkCode = () => {
@@ -2486,7 +2666,7 @@
     container.innerHTML = pageSlice.map(w => renderWorkerCardHTML(w, familyMap)).join('');
   }
 
-  // ================= FORM 4A & FORM 4B BUILDER (10 ROWS PER SHEET) =================
+  // ================= FORM 4A BUILDER (ONLY JOB CARD NO MANDATORY) =================
   document.getElementById('f4aSearchInput').addEventListener('input', (e) => {
     renderForm4ASearchResults(e.target.value.trim().toLowerCase());
   });
@@ -2567,7 +2747,7 @@
     const total = selectedWorkers4A.length;
     document.getElementById('f4aSelectedCount').textContent = total;
     const sheets = total > 0 ? Math.ceil(total / 10) : 0;
-    document.getElementById('f4aPageCountBadge').textContent = sheets > 1 ? `(${sheets} Pages Each)` : '';
+    document.getElementById('f4aPageCountBadge').textContent = sheets > 1 ? `(${sheets} Pages)` : '';
 
     const box = document.getElementById('f4aSelectedList');
     if (total === 0) {
@@ -2608,18 +2788,14 @@
     }
   };
 
-  window.submitAndGenerateBothForms = async () => {
+  window.submitAndGenerateForm4A = async () => {
     if (selectedWorkers4A.length === 0) {
       showToast('Please add at least 1 worker (Job Card No)');
       return;
     }
     const workCode = document.getElementById('f4aWorkCodeSelect').value.trim();
-    if (!workCode) {
-      showToast('Please select a Work Code (Mandatory)');
-      return;
-    }
-    const workObj = allWorksList.find(w => w.work_code === workCode);
-    const workName = workObj ? workObj.work_name : document.getElementById('f4aWorkNameDisplay').value.trim();
+    const workObj = workCode ? allWorksList.find(w => w.work_code === workCode) : null;
+    const workName = workObj ? workObj.work_name : '';
 
     const fromDate = document.getElementById('f4aFromDate').value || '';
     const toDate = document.getElementById('f4aToDate').value || '';
@@ -2630,7 +2806,7 @@
 
     const btn = document.getElementById('btnSubmitForm4A');
     btn.disabled = true;
-    btn.textContent = 'Generating Form 4A & 4B...';
+    btn.textContent = 'Generating Form 4A...';
 
     try {
       await loadFormTemplateFromDB();
@@ -2651,7 +2827,7 @@
       };
 
       await db.collection('form_4a_submissions').add(payload);
-      showToast('Both Form 4A & Form 4B Generated!');
+      showToast(workCode ? 'Form 4A & Form 4B Generated!' : 'Form 4A Generated! (Form 4B will generate once Work Code is added)');
       
       openFormPrintModal(payload, '4a', activeFormTemplate);
       
@@ -2659,10 +2835,10 @@
       renderForm4ASelectedList();
       renderForm4ASearchResults('');
     } catch (err) {
-      alert('Error generating forms: ' + err.message);
+      alert('Error generating Form 4A: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit & Generate Form 4A + Form 4B';
+      btn.textContent = 'Submit & Generate Form 4A';
     }
   };
 
@@ -2674,7 +2850,7 @@
       .get();
 
     if (snap.empty) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">You have not submitted any forms yet.</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">You have not submitted any Form 4A yet.</span>';
       return;
     }
 
@@ -2686,17 +2862,25 @@
     box.innerHTML = items.map(f => {
       const vLabel = vNameGlobalMap[f.village_code] || f.village_code;
       const totalSheets = Math.ceil(f.workers.length / 10);
+      const has4B = !!(f.work_code && f.work_code.trim());
+
+      const statusLine = has4B
+        ? `<div style="font-size:12px; font-weight:700; color:var(--accent); font-family:monospace;">Work Code: ${f.work_code}</div><div style="font-size:11.5px; color:#374151;">${f.work_name || ''}</div>`
+        : `<span class="badge badge-warn">Form 4B Pending (Select Work Code)</span>`;
+
+      const f4bBtn = has4B
+        ? `<button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 Form 4B PDF</button>`
+        : `<button class="btn btn-amber btn-sm" onclick="openAssignWorkModal('${f.id}', 'supervisor')">⚡ Generate Form 4B</button>`;
 
       return `
         <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <div>
             <div style="font-weight:700; font-size:14px; color:var(--primary);">${vLabel} • ${f.workers.length} Applicant(s) (${totalSheets}p)</div>
-            <div style="font-size:12px; font-weight:700; color:var(--accent); font-family:monospace;">Work Code: ${f.work_code || '---'}</div>
-            <div style="font-size:11.5px; color:#374151;">${f.work_name || ''}</div>
+            ${statusLine}
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-blue btn-sm" onclick="openFormPreviewById('${f.id}', '4a')">📄 Form 4A PDF</button>
-            <button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 Form 4B PDF</button>
+            ${f4bBtn}
             <button class="btn btn-danger btn-sm" onclick="deleteForm4ASubmission('${f.id}', 'supervisor')">Delete</button>
           </div>
         </div>
@@ -2710,7 +2894,11 @@
     if (!record) {
       const snap = await db.collection('form_4a_submissions').doc(docId).get();
       if (!snap.exists) return;
-      record = snap.data();
+      record = { id: snap.id, ...snap.data() };
+    }
+    if (formType === '4b' && !(record.work_code && record.work_code.trim())) {
+      openAssignWorkModal(docId, selectedRole);
+      return;
     }
     openFormPrintModal(record, formType, activeFormTemplate);
   };
@@ -2718,7 +2906,12 @@
   window.openFormPrintModal = (data, formType = '4a', tpl = activeFormTemplate) => {
     activeModalRecord = data;
     activeModalType = formType;
-    if (formType === '4b') {
+
+    // Show Form 4B switch button only if Work Code is attached
+    const has4B = !!(data.work_code && data.work_code.trim());
+    document.getElementById('btnSwitchTo4B').classList.toggle('hidden', !has4B);
+
+    if (formType === '4b' && has4B) {
       renderForm4BPrintSheet(data, tpl);
     } else {
       renderForm4APrintSheet(data, tpl);
@@ -2728,6 +2921,10 @@
 
   window.switchModalFormType = (type) => {
     if (!activeModalRecord) return;
+    if (type === '4b' && !(activeModalRecord.work_code && activeModalRecord.work_code.trim())) {
+      showToast('Select a Work Code first to generate Form 4B');
+      return;
+    }
     activeModalType = type;
     if (type === '4b') {
       renderForm4BPrintSheet(activeModalRecord, activeFormTemplate);
@@ -2870,7 +3067,7 @@
     }).join('');
   }
 
-  // ================= RENDER NEW FORM 4B (EXACT UPLOADED FORMAT - 10 ROWS) =================
+  // ================= RENDER NEW FORM 4B (ONLY WHEN WORK CODE IS ASSIGNED) =================
   function renderForm4BPrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
