@@ -668,7 +668,7 @@
         </div>
         <div class="menu-tile emerald" onclick="openAdminSubView('activejc')">
           <h3>⭐ Active Job Cards</h3>
-          <p>Workers for whom Form 4A has already been generated — view details & quick-reuse</p>
+          <p>Permanent list of workers for whom Form 4A was generated (stays even if Form 4A is deleted)</p>
         </div>
         <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
           <h3>📥 Received Form 4A & Generate 4B</h3>
@@ -728,7 +728,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW: ACTIVE JOB CARDS -->
+    <!-- ADMIN SUB-VIEW: PERMANENT ACTIVE JOB CARDS -->
     <div id="adminActiveJCView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -736,16 +736,16 @@
       </div>
 
       <div class="card" style="padding:12px 16px; margin-bottom:10px;">
-        <h2 style="margin-bottom:4px;">⭐ Active Job Cards (Form 4A Generated Workers)</h2>
+        <h2 style="margin-bottom:4px;">⭐ Permanent Active Job Cards</h2>
         <p style="font-size:12.5px; color:var(--muted); margin:0;">
-          All workers for whom Form 4A has been generated at least once across all villages.
+          These workers remain saved permanently even if supervisors delete old Form 4A / 4B records. Only Admin can remove a worker from here.
         </p>
       </div>
 
       <div class="search-box">
         <input type="text" id="adminActiveJCSearch" class="search-input" placeholder="Search Active Job Card No or Name..." oninput="renderAdminActiveJCList()" />
         <div class="stats-bar">
-          <span>Active Workers Directory</span>
+          <span>Permanent Active Workers Directory</span>
           <span id="adminActiveJCCount">0 active workers</span>
         </div>
       </div>
@@ -1103,7 +1103,7 @@
           </div>
           <div class="menu-tile emerald" onclick="openSupSubView('activejc')">
             <h3>⭐ Active Job Cards</h3>
-            <p>Workers who already have Form 4A generated — view details & quick-add to Form 4A/4B</p>
+            <p>Permanent list of workers who already had Form 4A generated — quick-add to Form 4A/4B</p>
           </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
             <h3>📝 Create Form 4A</h3>
@@ -1152,9 +1152,9 @@
         </div>
 
         <div class="card" style="padding:12px 16px; margin-bottom:10px;">
-          <h2 style="margin-bottom:4px;">⭐ Active Job Cards (Previously Generated Form 4A)</h2>
+          <h2 style="margin-bottom:4px;">⭐ Active Job Cards (Permanent List)</h2>
           <p style="font-size:12.5px; color:var(--muted); margin:0;">
-            Click <b>"+ Add to Form 4A"</b> on any worker below, then click <b>"Open Create Form 4A"</b> to add more new workers or generate Form 4A / 4B directly.
+            Workers remain saved here even if old Form 4A / 4B records are deleted. Click <b>"+ Add to Form 4A"</b> to reuse them quickly.
           </p>
         </div>
 
@@ -1258,7 +1258,7 @@
         <div class="card">
           <h2>My Submitted Form 4A & Form 4B Applications</h2>
           <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            View Form 4A PDF anytime. To generate Form 4B, click <b>"⚡ Generate Form 4B"</b> and select the Work Code.
+            View Form 4A PDF anytime. To generate Form 4B, click <b>"⚡ Generate Form 4B"</b> and select the Work Code. Deleting here will NOT remove workers from Active Job Cards.
           </p>
           <div id="supSubmitted4AList">
             <span style="font-size:13px; color:var(--muted);">Loading your submitted forms...</span>
@@ -1540,6 +1540,36 @@
     `;
   }
 
+  // Save workers permanently into 'active_job_cards' collection whenever Form 4A is generated
+  async function syncWorkersToPermanentActiveJC(villageCode, workersList) {
+    const nowTs = Date.now();
+    for (const w of workersList) {
+      const docKey = `${w.jc}__${w.appNo}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const ref = db.collection('active_job_cards').doc(docKey);
+      const snap = await ref.get();
+      if (snap.exists) {
+        const prevCount = snap.data().formCount || 1;
+        await ref.set({
+          jc: w.jc,
+          appNo: w.appNo,
+          name: w.name,
+          village_code: villageCode || (w.jc.includes('/') ? w.jc.split('/')[0] : ''),
+          formCount: prevCount + 1,
+          lastTs: nowTs
+        }, { merge: true });
+      } else {
+        await ref.set({
+          jc: w.jc,
+          appNo: w.appNo,
+          name: w.name,
+          village_code: villageCode || (w.jc.includes('/') ? w.jc.split('/')[0] : ''),
+          formCount: 1,
+          lastTs: nowTs
+        });
+      }
+    }
+  }
+
   document.getElementById('btnLogin').addEventListener('click', async () => {
     const email = document.getElementById('loginEmail').value.trim();
     const pass = document.getElementById('loginPass').value;
@@ -1674,10 +1704,10 @@
     openAdminSubView('home');
   }
 
-  // Admin Active Job Cards Loader
+  // Permanent Admin Active Job Cards Loader
   window.loadAdminActiveJobCards = async () => {
     const box = document.getElementById('adminActiveJCResults');
-    box.innerHTML = '<div class="card">Loading active job cards...</div>';
+    box.innerHTML = '<div class="card">Loading permanent active job cards...</div>';
 
     const vDataSnap = await db.collection('village_data').get();
     const masterWorkerLookup = {};
@@ -1692,8 +1722,24 @@
       });
     });
 
-    const subSnap = await db.collection('form_4a_submissions').get();
     const activeMap = {};
+    const permSnap = await db.collection('active_job_cards').get();
+    permSnap.forEach(doc => {
+      const d = doc.data();
+      const key = `${d.jc}__${d.appNo}`;
+      const fullInfo = masterWorkerLookup[key] || d;
+      activeMap[key] = {
+        ...fullInfo,
+        docId: doc.id,
+        jc: d.jc,
+        appNo: d.appNo,
+        name: fullInfo.name || d.name,
+        formCount: d.formCount || 1,
+        lastTs: d.lastTs || 0
+      };
+    });
+
+    const subSnap = await db.collection('form_4a_submissions').get();
     subSnap.forEach(doc => {
       const sub = doc.data();
       (sub.workers || []).forEach(w => {
@@ -1702,17 +1748,13 @@
           const fullInfo = masterWorkerLookup[key] || w;
           activeMap[key] = {
             ...fullInfo,
+            docId: key.replace(/[^a-zA-Z0-9_-]/g, '_'),
             jc: w.jc,
             appNo: w.appNo,
             name: fullInfo.name || w.name,
             formCount: 1,
             lastTs: sub.created_ts || 0
           };
-        } else {
-          activeMap[key].formCount += 1;
-          if ((sub.created_ts || 0) > activeMap[key].lastTs) {
-            activeMap[key].lastTs = sub.created_ts || 0;
-          }
         }
       });
     });
@@ -1720,6 +1762,13 @@
     adminActiveJobCardsList = Object.values(activeMap).sort((a, b) => b.lastTs - a.lastTs);
     adminFamilyMap = masterFamilyMap;
     renderAdminActiveJCList();
+  };
+
+  window.removePermanentActiveJC = async (docId, name) => {
+    if (!confirm(`Remove ${name} from Permanent Active Job Cards list?`)) return;
+    await db.collection('active_job_cards').doc(docId).delete();
+    showToast('Removed from Active Job Cards');
+    await loadAdminActiveJobCards();
   };
 
   window.renderAdminActiveJCList = () => {
@@ -1740,8 +1789,9 @@
     }
 
     box.innerHTML = list.map(w => {
-      const countBadge = `<span class="tag-pill">Form 4A: ${w.formCount}x</span>`;
-      return renderWorkerCardHTML(w, adminFamilyMap, countBadge);
+      const countBadge = `<span class="tag-pill">Used: ${w.formCount}x</span>`;
+      const removeBtn = `<button class="btn btn-danger btn-sm" onclick="removePermanentActiveJC('${w.docId}', '${(w.name || '').replace(/'/g, "\\'")}')">Remove</button>`;
+      return renderWorkerCardHTML(w, adminFamilyMap, removeBtn, countBadge);
     }).join('');
   };
 
@@ -2270,9 +2320,9 @@
   };
 
   window.deleteForm4ASubmission = async (id, caller = 'admin') => {
-    if (!confirm('Are you sure you want to delete this record?')) return;
+    if (!confirm('Delete this Form 4A / 4B record? (Workers will remain saved in Active Job Cards)')) return;
     await db.collection('form_4a_submissions').doc(id).delete();
-    showToast('Record deleted');
+    showToast('Form record deleted (Active Job Cards preserved)');
     if (caller === 'supervisor') {
       await loadSupervisorSubmittedForms();
     } else {
@@ -2674,18 +2724,14 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Supervisor Active Job Cards Loader
+  // Permanent Supervisor Active Job Cards Loader
   window.loadSupActiveJobCards = async () => {
     const box = document.getElementById('supActiveJCResults');
-    box.innerHTML = '<div class="card">Loading active job cards...</div>';
+    box.innerHTML = '<div class="card">Loading permanent active job cards...</div>';
     document.getElementById('activeJCCartCount').textContent = selectedWorkers4A.length;
 
     const vDisplayName = vNameGlobalMap[activeVillageCode] || activeVillageCode;
     document.getElementById('supActiveJCVillageLbl').textContent = 'Village: ' + vDisplayName;
-
-    const snap = await db.collection('form_4a_submissions')
-      .where('village_code', '==', activeVillageCode)
-      .get();
 
     const workerLookup = {};
     currentVillageWorkers.forEach(w => {
@@ -2693,6 +2739,31 @@
     });
 
     const activeMap = {};
+
+    // 1. Read from permanent 'active_job_cards' for this village
+    const permSnap = await db.collection('active_job_cards')
+      .where('village_code', '==', activeVillageCode)
+      .get();
+
+    permSnap.forEach(doc => {
+      const d = doc.data();
+      const key = `${d.jc}__${d.appNo}`;
+      const fullInfo = workerLookup[key] || d;
+      activeMap[key] = {
+        ...fullInfo,
+        jc: d.jc,
+        appNo: d.appNo,
+        name: fullInfo.name || d.name,
+        formCount: d.formCount || 1,
+        lastTs: d.lastTs || 0
+      };
+    });
+
+    // 2. Also include any existing 'form_4a_submissions' for backward compatibility
+    const snap = await db.collection('form_4a_submissions')
+      .where('village_code', '==', activeVillageCode)
+      .get();
+
     snap.forEach(doc => {
       const sub = doc.data();
       (sub.workers || []).forEach(w => {
@@ -2707,11 +2778,6 @@
             formCount: 1,
             lastTs: sub.created_ts || 0
           };
-        } else {
-          activeMap[key].formCount += 1;
-          if ((sub.created_ts || 0) > activeMap[key].lastTs) {
-            activeMap[key].lastTs = sub.created_ts || 0;
-          }
         }
       });
     });
@@ -2734,7 +2800,7 @@
     document.getElementById('supActiveJCCountLbl').textContent = `${list.length} active worker(s)`;
     const box = document.getElementById('supActiveJCResults');
     if (list.length === 0) {
-      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No Active Job Cards in this village yet. Generate a Form 4A first, and those workers will appear here automatically.</div>';
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No Active Job Cards in this village yet. Generate a Form 4A first, and those workers will stay saved here permanently.</div>';
       return;
     }
 
@@ -3112,7 +3178,9 @@
       };
 
       await db.collection('form_4a_submissions').add(payload);
-      showToast(workCode ? 'Form 4A & Form 4B Generated!' : 'Form 4A Generated! (Workers added to Active Job Cards)');
+      await syncWorkersToPermanentActiveJC(activeVillageCode, selectedWorkers4A);
+
+      showToast(workCode ? 'Form 4A & Form 4B Generated!' : 'Form 4A Generated & Saved to Active Job Cards!');
       
       openFormPrintModal(payload, '4a', activeFormTemplate);
       
