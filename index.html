@@ -93,6 +93,7 @@
     .btn:hover { opacity: 0.92; }
     .btn:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.7; }
     .btn-blue { background: var(--accent); }
+    .btn-purple { background: #6d28d9; }
     .btn-danger { background: var(--danger); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
@@ -174,17 +175,8 @@
       background: #f8fafc;
       flex-shrink: 0;
     }
-    .guide-logo-slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .guide-center-text {
-      text-align: center;
-      flex: 1;
-      font-size: 12px;
-      line-height: 1.35;
-    }
+    .guide-logo-slot img { width: 100%; height: 100%; object-fit: contain; }
+    .guide-center-text { text-align: center; flex: 1; font-size: 12px; line-height: 1.35; }
 
     /* Dashboard Menu Grid */
     .menu-grid {
@@ -210,6 +202,7 @@
     .menu-tile.purple { border-left-color: #7c3aed; }
     .menu-tile.teal { border-left-color: #0d9488; }
     .menu-tile.rose { border-left-color: #e11d48; }
+    .menu-tile.indigo { border-left-color: #4338ca; }
     .menu-tile h3 { margin: 0 0 6px; font-size: 17px; color: #111827; }
     .menu-tile p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 
@@ -222,7 +215,7 @@
       flex-wrap: wrap;
     }
 
-    .village-checkbox-box {
+    .checkbox-scroll-box {
       border: 1px solid #d1d5db;
       border-radius: 8px;
       padding: 10px;
@@ -403,17 +396,17 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-    /* ================= FORM 4A PRINT / MODAL OVERLAY ================= */
-    #form4aModal {
+    /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY ================= */
+    #formPrintModal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.78);
+      background: rgba(0,0,0,0.82);
       z-index: 1000;
       overflow-y: auto;
       padding: 14px;
     }
     .modal-toolbar {
-      max-width: 794px;
+      max-width: 820px;
       margin: 0 auto 12px;
       display: flex;
       justify-content: space-between;
@@ -425,6 +418,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+
+    /* A4 Portrait Sheet (Both Form 4A & Form 4B) */
     .a4-sheet {
       width: 100%;
       max-width: 794px;
@@ -432,45 +427,39 @@
       margin: 0 auto 20px;
       background: #fff;
       color: #000;
-      padding: 24px 30px;
+      padding: 22px 28px;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
       font-family: "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
-      line-height: 1.45;
+      line-height: 1.42;
       font-size: 13.5px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
+
     .a4-header-wrap {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       position: relative;
     }
     .a4-logo-box {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .a4-logo-box img {
-      max-width: 68px;
-      max-height: 68px;
-      object-fit: contain;
-    }
-    .a4-header-center {
-      text-align: center;
-      flex: 1;
-    }
+    .a4-logo-box img { max-width: 64px; max-height: 64px; object-fit: contain; }
+    .a4-header-center { text-align: center; flex: 1; }
     .a4-page-tag {
       position: absolute;
       right: 0;
-      top: -12px;
+      top: -10px;
       font-size: 10.5px;
       font-weight: 700;
       border: 1px solid #000;
@@ -478,8 +467,8 @@
       background: #fff;
     }
     .a4-header-center h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .a4-header-center h3 { margin: 2px 0; font-size: 16px; font-weight: 700; }
-    .a4-header-center p { margin: 2px 0; font-size: 13.5px; font-weight: 600; }
+    .a4-header-center h3 { margin: 2px 0; font-size: 15px; font-weight: 700; }
+    .a4-header-center p { margin: 2px 0; font-size: 13px; font-weight: 600; }
     .a4-to-grid {
       display: flex;
       justify-content: space-between;
@@ -493,21 +482,22 @@
     .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
     .a4-table th, .a4-table td {
       border: 1px solid #000;
-      padding: 5px 8px;
-      font-size: 13px;
+      padding: 5px 6px;
+      font-size: 12.5px;
       color: #000;
     }
     .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 34px; }
-    .a4-table td { height: 35px; }
+    .a4-table td { height: 36px; }
+
     .a4-sign-row {
       display: flex;
       justify-content: space-between;
-      margin-top: 20px;
+      margin-top: 16px;
       font-size: 13px;
     }
     .a4-cutline {
       border-top: 1.5px dashed #000;
-      margin: 16px 0 10px;
+      margin: 14px 0 8px;
     }
     .a4-receipt-title {
       text-align: center;
@@ -529,13 +519,10 @@
         height: auto !important;
         overflow: visible !important;
       }
-      header, .container, #toast {
+      header, .container, #toast, .modal-toolbar {
         display: none !important;
       }
-      .modal-toolbar {
-        display: none !important;
-      }
-      #form4aModal {
+      #formPrintModal {
         position: static !important;
         display: block !important;
         background: #fff !important;
@@ -544,10 +531,7 @@
         overflow: visible !important;
         inset: auto !important;
       }
-      #form4aPrintArea {
-        margin: 0 !important;
-        padding: 0 !important;
-      }
+      #formPrintArea { margin: 0 !important; padding: 0 !important; }
       .a4-sheet {
         box-shadow: none !important;
         border: none !important;
@@ -557,26 +541,16 @@
         height: 277mm !important;
         min-height: 277mm !important;
         margin: 0 !important;
-        padding: 2mm 2mm !important;
-        font-size: 13px !important;
-        line-height: 1.4 !important;
+        padding: 2mm !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      .a4-sheet.page-break {
+      .page-break {
         page-break-after: always !important;
         break-after: page !important;
-      }
-      .a4-table th {
-        height: 32px !important;
-        padding: 5px 7px !important;
-      }
-      .a4-table td {
-        height: 34px !important;
-        padding: 5px 7px !important;
       }
     }
   </style>
@@ -616,7 +590,7 @@
         <div class="switch-row">
           <div>
             <strong style="font-size:15px; color:var(--primary);">Supervisor App Access</strong>
-            <div style="font-size:12px; color:var(--muted);">Turn ON so supervisors can view list & create Form 4A</div>
+            <div style="font-size:12px; color:var(--muted);">Turn ON so supervisors can view list & generate Form 4A / 4B</div>
             <div id="lastUpdatedInfo" style="font-size:11.5px; color:var(--accent); margin-top:3px; font-weight:600;"></div>
           </div>
           <label class="switch">
@@ -632,12 +606,16 @@
           <p>View Aadhaar Seeded, Authentication, ABPS & eKyc summary report and filter pending workers</p>
         </div>
         <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
-          <h3>📥 Received Form 4A</h3>
-          <p>View submitted Form 4A applications, download PDF, export Excel, or delete</p>
+          <h3>📥 Received Form 4A & 4B</h3>
+          <p>Download Form 4A PDF & Form 4B PDF, export Excel, or delete submitted records</p>
+        </div>
+        <div class="menu-tile indigo" onclick="openAdminSubView('works')">
+          <h3>🛠️ Work List & Supervisor Tagging</h3>
+          <p>Add Unique Work Code & Work Name (Manual + Excel Bulk Upload) and tag to Supervisors</p>
         </div>
         <div class="menu-tile purple" onclick="openAdminSubView('template4a')">
-          <h3>🎨 Form 4A Format & Logos</h3>
-          <p>Add Left/Right logos & customize Form 4A headings, addresses, and text</p>
+          <h3>🎨 Form 4A & 4B Format / Logos</h3>
+          <p>Add Left/Right logos & customize headings, addresses, and text for both Form 4A & 4B</p>
         </div>
         <div class="menu-tile teal" onclick="openAdminSubView('upload')">
           <h3>📤 Upload Weekly Excel</h3>
@@ -648,7 +626,7 @@
           <p>Map Village Codes (prefix) with readable Gram / Sansad names</p>
         </div>
         <div class="menu-tile rose" onclick="openAdminSubView('users')">
-          <h3>👥 Users & Tagging</h3>
+          <h3>👥 Users & Village Tagging</h3>
           <p>Create Supervisor or Admin IDs, assign villages, edit or remove users</p>
         </div>
       </div>
@@ -666,7 +644,6 @@
         <select id="adminVillageDropdown" style="margin-bottom:0; font-weight:600; border-color:var(--primary);"></select>
       </div>
 
-      <!-- Status Summary Report Cards (Tap any card to filter) -->
       <div id="adminReportSummary" class="report-grid"></div>
 
       <div class="search-box">
@@ -686,7 +663,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A APPLICATIONS -->
+    <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A & 4B APPLICATIONS -->
     <div id="adminReceived4AView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -697,30 +674,78 @@
       </div>
 
       <div class="card">
-        <h2>Received Form 4A Applications</h2>
+        <h2>Received Form 4A & Form 4B Applications</h2>
         <div id="adminForm4AList" style="overflow-x:auto;">
-          <span style="font-size:13px; color:var(--muted);">Loading submitted Form 4A list...</span>
+          <span style="font-size:13px; color:var(--muted);">Loading submitted list...</span>
         </div>
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 3: FORM 4A FORMAT & LOGO SETTINGS -->
-    <div id="adminTemplate4AView" class="hidden">
+    <!-- ADMIN SUB-VIEW 3: WORK LIST & SUPERVISOR TAGGING -->
+    <div id="adminWorksView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
-        <button class="btn btn-sm btn-blue" onclick="previewCurrentFormTemplate()">👁️ Preview Full A4 Layout</button>
       </div>
 
       <div class="card">
-        <h2>Form 4A Format & Logo Settings</h2>
+        <h2>A. Bulk Upload Work List (.xls / .xlsx)</h2>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+          Upload an Excel sheet with columns: <b>Work Code</b> (Unique), <b>Work Name</b>, and optional <b>Work Site</b>. You can tag each work to specific supervisors below.
+        </p>
+        <input type="file" id="workExcelInput" accept=".xls,.xlsx,.csv" style="margin-bottom:10px;" />
+        <div id="workBulkPreview" class="hidden" style="background:#f9fafb; padding:10px; border-radius:8px; margin-bottom:10px; font-size:13px;"></div>
+        <button class="btn btn-blue" id="btnBulkSaveWorks" disabled onclick="saveBulkWorks()">Import Work List</button>
+      </div>
+
+      <div class="card">
+        <h2>B. Add / Edit Work & Tag Supervisors</h2>
+        <div class="grid-3">
+          <div>
+            <label>Unique Work Code (কাজের কোড) *</label>
+            <input type="text" id="workCodeInput" placeholder="e.g. 3212008011/WC/98765" />
+          </div>
+          <div>
+            <label>Work Name (কাজের নাম) *</label>
+            <input type="text" id="workNameInput" placeholder="e.g. Construction of Paver Block Road..." />
+          </div>
+          <div>
+            <label>Work Site / Location (Optional)</label>
+            <input type="text" id="workSiteInput" placeholder="e.g. Sansad IV" />
+          </div>
+        </div>
+
+        <label>Tag Supervisor(s) for this Work (Only tagged supervisors will see this work)</label>
+        <div id="workSupervisorCheckboxes" class="checkbox-scroll-box">
+          <span style="font-size:13px; color:var(--muted);">Loading supervisors...</span>
+        </div>
+
+        <button class="btn" id="btnSaveSingleWork" onclick="saveSingleWork()">Save Work & Tagging</button>
+
+        <div style="margin-top:18px; overflow-x:auto;" id="adminWorkListDisplay"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SUB-VIEW 4: FORM 4A & FORM 4B FORMAT & LOGO SETTINGS -->
+    <div id="adminTemplate4AView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-blue" onclick="previewCurrentForm4ATemplate()">👁️ Preview Form 4A</button>
+          <button class="btn btn-sm btn-purple" onclick="previewCurrentForm4BTemplate()">👁️ Preview Form 4B</button>
+        </div>
+      </div>
+
+      <!-- Form 4A Editor -->
+      <div class="card">
+        <h2>1. Form 4A (ফর্ম ৪-ক) Format & Logo Settings</h2>
 
         <div class="logo-placement-guide">
-          <div class="guide-title">Live Header & Logo Placement Map (Top of Form 4A)</div>
+          <div class="guide-title">Form 4A Header & Logo Placement Map</div>
           <div class="guide-header-mockup">
             <div class="guide-logo-slot" id="guideLeftLogoSlot">Left Logo<br>(Optional)</div>
             <div class="guide-center-text">
-              <strong id="guideTitlePreview" style="font-size:14px;">ফর্ম ৪এ (Form 4A)</strong><br>
-              <strong id="guideSubTitlePreview">VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</strong><br>
+              <strong id="guideTitlePreview" style="font-size:14px;">ফর্ম ৪-ক (Form 4A)</strong><br>
+              <strong id="guideSubTitlePreview">বিকশিত ভারত – গ্যারান্টি রোজগার ও আজীবিকা মিশন (গ্রামীণ)</strong><br>
               <span id="guideDescPreview" style="font-size:11px;">[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</span>
             </div>
             <div class="guide-logo-slot" id="guideRightLogoSlot">Right Logo<br>(Optional)</div>
@@ -729,28 +754,28 @@
 
         <div class="grid-2">
           <div>
-            <label>Upload Left Logo (e.g. WB Govt / Biswa Bangla)</label>
+            <label>Form 4A Left Logo (e.g. WB Govt / Biswa Bangla)</label>
             <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
-              <input type="file" id="inputLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'left')" />
-              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('left')">Remove</button>
+              <input type="file" id="inputLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, '4a_left')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('4a_left')">Remove</button>
             </div>
           </div>
           <div>
-            <label>Upload Right Logo (e.g. Scheme / GP Logo)</label>
+            <label>Form 4A Right Logo (e.g. Scheme / GP Logo)</label>
             <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
-              <input type="file" id="inputRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'right')" />
-              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('right')">Remove</button>
+              <input type="file" id="inputRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, '4a_right')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('4a_right')">Remove</button>
             </div>
           </div>
         </div>
 
         <div class="grid-3">
           <div>
-            <label>Form Main Title</label>
+            <label>Form 4A Main Title</label>
             <input type="text" id="tplTitle" oninput="syncGuideText()" />
           </div>
           <div>
-            <label>Scheme / Govt Title</label>
+            <label>Scheme / Mission Title</label>
             <input type="text" id="tplSubTitle" oninput="syncGuideText()" />
           </div>
           <div>
@@ -797,15 +822,79 @@
             <input type="text" id="tplRecSignLabel" />
           </div>
         </div>
+      </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplate()">💾 Save Form 4A Format & Logos</button>
-          <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset to Default</button>
+      <!-- Form 4B Editor -->
+      <div class="card">
+        <h2>2. Form 4B (ফর্ম ৪-খ) Format & Logo Settings</h2>
+
+        <div class="logo-placement-guide">
+          <div class="guide-title">Form 4B Header & Logo Placement Map</div>
+          <div class="guide-header-mockup">
+            <div class="guide-logo-slot" id="guide4BLeftLogoSlot">Left Logo<br>(Optional)</div>
+            <div class="guide-center-text">
+              <strong id="guide4BTitlePreview" style="font-size:14px;">ফর্ম ৪-খ (Form 4B)</strong><br>
+              <strong id="guide4BSubTitlePreview">বিকশিত ভারত – গ্যারান্টি রোজগার ও আজীবিকা মিশন (গ্রামীণ) – এর অধীনে আবেদনের ভিত্তিতে কাজের বরাদ্দ</strong><br>
+              <span id="guide4BDescPreview" style="font-size:11px;">[যৌথ কাজে বরাদ্দের প্রাপ্তি স্বীকার ও রসিদ]</span>
+            </div>
+            <div class="guide-logo-slot" id="guide4BRightLogoSlot">Right Logo<br>(Optional)</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Form 4B Left Logo</label>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+              <input type="file" id="input4BLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, '4b_left')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('4b_left')">Remove</button>
+            </div>
+          </div>
+          <div>
+            <label>Form 4B Right Logo</label>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+              <input type="file" id="input4BRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, '4b_right')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('4b_right')">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Form 4B Title</label>
+            <input type="text" id="tpl4BTitle" oninput="syncGuideText()" />
+          </div>
+          <div>
+            <label>Mission Sub-Title</label>
+            <input type="text" id="tpl4BSubTitle" oninput="syncGuideText()" />
+          </div>
+          <div>
+            <label>Bracket Sub-Heading</label>
+            <input type="text" id="tpl4BDesc" oninput="syncGuideText()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Introductory Sentence</label>
+            <input type="text" id="tpl4BIntro" />
+          </div>
+          <div>
+            <label>Officer Signature Label</label>
+            <input type="text" id="tpl4BSignLabel" />
+          </div>
+        </div>
+
+        <label>Special Note (বিশেষ দ্রষ্টব্য)</label>
+        <textarea id="tpl4BNote" rows="2"></textarea>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplates()">💾 Save Form 4A & 4B Settings</button>
+          <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset Both to Default</button>
         </div>
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 4: UPLOAD WEEKLY EXCEL -->
+    <!-- ADMIN SUB-VIEW 5: UPLOAD WEEKLY EXCEL -->
     <div id="adminUploadView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -821,7 +910,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 5: VILLAGE CODE & NAME MAPPING -->
+    <!-- ADMIN SUB-VIEW 6: VILLAGE CODE & NAME MAPPING -->
     <div id="adminVillagesView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -843,7 +932,7 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 6: USER CREATION & TAGGING -->
+    <!-- ADMIN SUB-VIEW 7: USER CREATION & TAGGING -->
     <div id="adminUsersView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
@@ -876,7 +965,7 @@
 
         <div id="villageSelectionSection">
           <label>Assign Village(s) to this Supervisor</label>
-          <div id="supVillageCheckboxes" class="village-checkbox-box">
+          <div id="supVillageCheckboxes" class="checkbox-scroll-box">
             <span style="font-size:13px; color:var(--muted);">No villages available yet.</span>
           </div>
         </div>
@@ -920,12 +1009,12 @@
             <p>View Aadhaar Seeded, Auth, ABPS & eKyc report and filter pending workers</p>
           </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
-            <h3>📝 Create Form 4A</h3>
-            <p>Select eligible workers (auto-splits every 12 workers into extra Form 4A pages) & download PDF</p>
+            <h3>📝 Create Form 4A & 4B</h3>
+            <p>Select workers (Job Card No) & Work Code to generate both Form 4A and Form 4B PDFs</p>
           </div>
           <div class="menu-tile amber" onclick="openSupSubView('my4a')">
-            <h3>📂 My Submitted Form 4A</h3>
-            <p>View, download PDF, or delete Form 4A applications created by you</p>
+            <h3>📂 My Submitted Forms (4A & 4B)</h3>
+            <p>View, download PDF of Form 4A & Form 4B, or delete old records</p>
           </div>
         </div>
       </div>
@@ -937,7 +1026,6 @@
           <span style="font-size:12px; font-weight:700; color:var(--primary);" id="supVillageLabel"></span>
         </div>
 
-        <!-- Status Summary Report Cards (Tap any card to filter) -->
         <div id="supReportSummary" class="report-grid"></div>
 
         <div class="search-box">
@@ -957,7 +1045,7 @@
         </div>
       </div>
 
-      <!-- 3. CREATE FORM 4A SUB-VIEW -->
+      <!-- 3. CREATE FORM 4A & AUTO FORM 4B SUB-VIEW -->
       <div id="supCreate4AView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
@@ -971,9 +1059,26 @@
           </div>
 
           <div id="f4aSelectedList" style="margin-bottom:14px;">
-            <span style="font-size:13px; color:var(--muted);">Search & add workers from below (More than 12 workers will automatically generate extra Form 4A sheets).</span>
+            <span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below (Auto-splits every 10 workers per page).</span>
           </div>
 
+          <!-- Mandatory Work Code Selection (Auto-fills Work Name) -->
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div class="grid-2">
+              <div>
+                <label style="color:var(--accent);">Select Work Code (কাজের কোড) * [Mandatory]</label>
+                <select id="f4aWorkCodeSelect" onchange="onSupervisorSelectWorkCode()" style="margin-bottom:6px; font-weight:700;">
+                  <option value="">-- Select Work Code --</option>
+                </select>
+              </div>
+              <div>
+                <label style="color:var(--accent);">Work Name (কাজের নাম - Auto-Filled)</label>
+                <input type="text" id="f4aWorkNameDisplay" readonly placeholder="Auto-fills when Work Code is selected" style="background:#f3f4f6; margin-bottom:6px; font-weight:600;" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Fields -->
           <div class="grid-3">
             <div>
               <label>শুরুর তারিখ (From Date - Optional)</label>
@@ -989,37 +1094,41 @@
             </div>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-3">
             <div>
               <label>আবেদনের তারিখ (App Date - Optional)</label>
               <input type="date" id="f4aAppDate" />
             </div>
             <div>
-              <label>স্থান (Place / Sansad - Optional)</label>
-              <input type="text" id="f4aPlace" placeholder="e.g. South Bawali" />
+              <label>স্থান / কাজের স্থান (Place - Optional)</label>
+              <input type="text" id="f4aPlace" placeholder="Optional" />
+            </div>
+            <div>
+              <label>মেমো নং (Form 4B Memo No - Optional)</label>
+              <input type="text" id="f4bMemoNo" placeholder="Optional" />
             </div>
           </div>
 
-          <button class="btn btn-blue btn-full" id="btnSubmitForm4A" onclick="submitAndGenerateForm4A()">Submit & Generate Form 4A PDF</button>
+          <button class="btn btn-blue btn-full" id="btnSubmitForm4A" onclick="submitAndGenerateBothForms()">Submit & Generate Form 4A + Form 4B</button>
         </div>
 
         <div class="card">
-          <h2>Add Workers to Form 4A</h2>
+          <h2>Add Workers (Job Card No)</h2>
           <input type="text" id="f4aSearchInput" placeholder="Type Job Card No (e.g. 104) or Name to add..." />
           <div id="f4aSearchResults"></div>
         </div>
       </div>
 
-      <!-- 4. MY SUBMITTED FORM 4A SUB-VIEW -->
+      <!-- 4. MY SUBMITTED FORMS SUB-VIEW -->
       <div id="supMy4AView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
           <button class="btn btn-blue btn-sm" onclick="loadSupervisorSubmittedForms()">Refresh List</button>
         </div>
         <div class="card">
-          <h2>My Submitted Form 4A Applications</h2>
+          <h2>My Submitted Form 4A & Form 4B Applications</h2>
           <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            Download your PDF first. Once printed or submitted to office, you can delete old records to keep the app fast.
+            Download both Form 4A & Form 4B PDFs. Once printed or submitted to office, you can delete old records.
           </p>
           <div id="supSubmitted4AList">
             <span style="font-size:13px; color:var(--muted);">Loading your submitted forms...</span>
@@ -1032,16 +1141,18 @@
 
 </div>
 
-<!-- FORM 4A A4 PRINT & PDF PREVIEW MODAL -->
-<div id="form4aModal" class="hidden">
+<!-- FORM 4A & 4B PRINT / PDF PREVIEW MODAL -->
+<div id="formPrintModal" class="hidden">
   <div class="modal-toolbar">
-    <strong id="modalTitleText">ফর্ম ৪এ (Form 4A) — Print / Save as PDF</strong>
-    <div style="display:flex; gap:8px;">
+    <strong id="modalTitleText">Print / Save as PDF</strong>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-outline" id="btnSwitchTo4A" onclick="switchModalFormType('4a')">📄 Form 4A</button>
+      <button class="btn btn-sm btn-purple" id="btnSwitchTo4B" onclick="switchModalFormType('4b')">📋 Form 4B</button>
       <button class="btn btn-blue btn-sm" onclick="window.print()">🖨️ Print / Download PDF</button>
-      <button class="btn btn-danger btn-sm" onclick="closeForm4AModal()">Close</button>
+      <button class="btn btn-danger btn-sm" onclick="closeFormModal()">Close</button>
     </div>
   </div>
-  <div id="form4aPrintArea"></div>
+  <div id="formPrintArea"></div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
@@ -1066,11 +1177,13 @@
   const MASTER_ADMIN = 'gpsbawali@gmail.com';
   const PAGE_SIZE = 50;
 
+  // Default Form 4A & Form 4B Templates matching exact uploaded formats
   const DEFAULT_FORM_TEMPLATE = {
+    // Form 4A
     leftLogo: '',
     rightLogo: '',
-    title: 'ফর্ম ৪এ (Form 4A)',
-    subTitle: 'VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)',
+    title: 'ফর্ম ৪-ক (Form 4A)',
+    subTitle: 'বিকশিত ভারত – গ্যারান্টি রোজগার ও আজীবিকা মিশন (গ্রামীণ)',
     formDesc: '[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]',
     leftTo: 'প্রতি,\nমাননীয়/মাননীয়া সমষ্টি উন্নয়ন আধিকারিক/ প্রগ্রাম অফিসার,\nবজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।',
     rightTo: 'প্রতি,\nমাননীয়/মাননীয়া প্রধান,\nসাউথ বাওয়ালী গ্রাম পঞ্চায়েত,\nবজবজ ২ নং উন্নয়ন ব্লক, জেলা: দঃ ২৪ পরগনা।',
@@ -1079,7 +1192,17 @@
     repSignLabel: 'আবেদনকারীদের পক্ষের প্রতিনিধির স্বাক্ষর',
     receiptTitle: '[গ্রাম পঞ্চায়েত কার্যালয়ের ব্যবহারার্থ - আবেদনপত্র প্রাপ্তি রসিদ]',
     recNameLabel: 'আবেদন গ্রহণকারীর নাম: ________________________',
-    recSignLabel: 'আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________'
+    recSignLabel: 'আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________',
+
+    // Form 4B
+    f4bLeftLogo: '',
+    f4bRightLogo: '',
+    f4bTitle: 'ফর্ম ৪-খ (Form 4B)',
+    f4bSubTitle: 'বিকশিত ভারত – গ্যারান্টি রোজগার ও আজীবিকা মিশন (গ্রামীণ) – এর অধীনে আবেদনের ভিত্তিতে কাজের বরাদ্দ',
+    f4bDesc: '[যৌথ কাজে বরাদ্দের প্রাপ্তি স্বীকার ও রসিদ]',
+    f4bIntro: 'আপনার / আপনাদের আবেদনের ভিত্তিতে আপনাকে / আপনাদের নিম্নলিখিত প্রকল্পে কাজ বরাদ্দ করা হচ্ছে।',
+    f4bSignLabel: 'গ্রাম পঞ্চায়েতের আধিকারিকের স্বাক্ষর',
+    f4bNote: 'বিশেষ দ্রষ্টব্য: আবেদনকারীগণ যদি বরাদ্দকৃত স্থানে নির্দিষ্ট তারিখে কাজে যোগ না দেন, তবে তারা নিয়ম অনুযায়ী বেকারত্ব ভাতা পাওয়ার অধিকারী হবেন না।'
   };
 
   let activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
@@ -1087,7 +1210,9 @@
   let selectedRole = localStorage.getItem('vb_role') || 'supervisor';
   let currentUserProfile = null;
   let parsedVillagesData = {};
+  let parsedBulkWorks = [];
   let vNameGlobalMap = {};
+  let allWorksList = [];
 
   // Supervisor State
   let currentVillageWorkers = [];
@@ -1106,6 +1231,8 @@
 
   let selectedWorkers4A = [];
   let cachedAdminForms = [];
+  let activeModalRecord = null;
+  let activeModalType = '4a';
 
   function setLoginRole(role) {
     selectedRole = role;
@@ -1127,13 +1254,12 @@
     setTimeout(() => t.classList.add('hidden'), 3500);
   }
 
-  // Helper to evaluate 4 statuses of a worker
+  // Evaluate 4 statuses of a worker
   function getWorkerStatusFlags(w) {
     const isSeededOk = (w.seeded || '').toLowerCase() === 'yes';
     const isAuthOk = (w.authDone || '').toLowerCase() === 'yes';
     const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
     const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
-    // If legacy data doesn't have seeded/authDone fields, fallback check on abps & ekyc
     const hasExtended = (w.seeded !== undefined && w.seeded !== '') || (w.authDone !== undefined && w.authDone !== '');
     const allOk = hasExtended
       ? (isSeededOk && isAuthOk && isAbpsOk && isEkycOk)
@@ -1142,13 +1268,7 @@
   }
 
   function computeReportCounts(workers) {
-    let total = workers.length;
-    let allOk = 0;
-    let noSeeded = 0;
-    let noAuth = 0;
-    let noAbps = 0;
-    let noEkyc = 0;
-
+    let total = workers.length, allOk = 0, noSeeded = 0, noAuth = 0, noAbps = 0, noEkyc = 0;
     workers.forEach(w => {
       const f = getWorkerStatusFlags(w);
       if (f.allOk) allOk++;
@@ -1157,7 +1277,6 @@
       if (!f.isAbpsOk) noAbps++;
       if (!f.isEkycOk) noEkyc++;
     });
-
     return { total, allOk, noSeeded, noAuth, noAbps, noEkyc };
   }
 
@@ -1171,7 +1290,6 @@
       { key: 'noAbps', num: c.noAbps, lbl: 'ABPS Enabled: No', sub: 'NPCI / Bank link pending', cls: 'warn-box' },
       { key: 'noEkyc', num: c.noEkyc, lbl: 'eKyc Done: No', sub: 'eKyc pending', cls: 'warn-box' }
     ];
-
     return items.map(it => `
       <div class="rep-box ${it.cls} ${activeFilter === it.key ? 'active' : ''}" onclick="${clickHandlerName}('${it.key}')">
         <div class="rep-num">${it.num}</div>
@@ -1214,7 +1332,6 @@
   function renderWorkerCardHTML(w, famMapObj) {
     const f = getWorkerStatusFlags(w);
     const famMembers = (famMapObj[w.jc] || []).join(' | ');
-
     const seededBadge = `<span class="badge ${f.isSeededOk ? 'badge-ok' : 'badge-no'}">Seeded: ${w.seeded || 'N/A'}</span>`;
     const authBadge = `<span class="badge ${f.isAuthOk ? 'badge-ok' : 'badge-no'}">Auth: ${w.authDone || 'N/A'}</span>`;
     const abpsBadge = `<span class="badge ${f.isAbpsOk ? 'badge-ok' : 'badge-no'}">ABPS: ${w.abps || 'No'}</span>`;
@@ -1267,6 +1384,13 @@
     }
   }
 
+  async function loadAllWorksFromDB() {
+    const snap = await db.collection('work_list').get();
+    allWorksList = [];
+    snap.forEach(d => allWorksList.push({ id: d.id, ...d.data() }));
+    allWorksList.sort((a, b) => (a.work_code || '').localeCompare(b.work_code || ''));
+  }
+
   auth.onAuthStateChanged(async (user) => {
     const viewLogin = document.getElementById('viewLogin');
     const viewAdmin = document.getElementById('viewAdmin');
@@ -1290,6 +1414,7 @@
 
     try {
       await loadFormTemplateFromDB();
+      await loadAllWorksFromDB();
       const userDoc = await db.collection('users').doc(userEmail).get();
       let userData = userDoc.exists ? userDoc.data() : null;
 
@@ -1329,6 +1454,7 @@
     document.getElementById('adminHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('adminJobCardsView').classList.toggle('hidden', viewName !== 'jobcards');
     document.getElementById('adminReceived4AView').classList.toggle('hidden', viewName !== 'received4a');
+    document.getElementById('adminWorksView').classList.toggle('hidden', viewName !== 'works');
     document.getElementById('adminTemplate4AView').classList.toggle('hidden', viewName !== 'template4a');
     document.getElementById('adminUploadView').classList.toggle('hidden', viewName !== 'upload');
     document.getElementById('adminVillagesView').classList.toggle('hidden', viewName !== 'villages');
@@ -1338,6 +1464,8 @@
       await initAdminJobCardExplorer();
     } else if (viewName === 'received4a') {
       await loadAdminForm4AList();
+    } else if (viewName === 'works') {
+      await renderWorkManagementSection();
     } else if (viewName === 'template4a') {
       populateTemplateEditorFields();
     } else if (viewName === 'villages' || viewName === 'users') {
@@ -1357,6 +1485,169 @@
     }
     await renderVillagesAndUsers();
     openAdminSubView('home');
+  }
+
+  // Work List Management (Manual + Bulk Excel + Tagging)
+  document.getElementById('workExcelInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const workbook = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+      parsedBulkWorks = [];
+      rows.forEach(r => {
+        const getVal = (cands) => {
+          for (let k of Object.keys(r)) {
+            const clean = k.trim().toLowerCase().replace(/\s+/g, ' ');
+            if (cands.includes(clean)) return String(r[k]).trim();
+          }
+          return '';
+        };
+        const code = getVal(['work code', 'workcode', 'scheme id', 'project code', 'প্রকল্পের নং', 'কাজের কোড']);
+        const name = getVal(['work name', 'workname', 'scheme name', 'project name', 'প্রকল্পের নাম', 'কাজের নাম']);
+        const site = getVal(['work site', 'site', 'location', 'place', 'স্থান']);
+        if (code && name) {
+          parsedBulkWorks.push({ work_code: code, work_name: name, work_site: site });
+        }
+      });
+
+      const prev = document.getElementById('workBulkPreview');
+      prev.classList.remove('hidden');
+      prev.innerHTML = `<strong>Ready to Import:</strong> Found <b>${parsedBulkWorks.length}</b> unique work(s).`;
+      document.getElementById('btnBulkSaveWorks').disabled = parsedBulkWorks.length === 0;
+    };
+    reader.readAsBinaryString(file);
+  });
+
+  window.saveBulkWorks = async () => {
+    if (parsedBulkWorks.length === 0) return;
+    const btn = document.getElementById('btnBulkSaveWorks');
+    btn.disabled = true;
+    btn.textContent = 'Importing...';
+    try {
+      for (const w of parsedBulkWorks) {
+        const safeId = w.work_code.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const existing = allWorksList.find(x => x.work_code === w.work_code);
+        await db.collection('work_list').doc(safeId).set({
+          work_code: w.work_code,
+          work_name: w.work_name,
+          work_site: w.work_site || (existing?.work_site || ''),
+          assigned_supervisors: existing?.assigned_supervisors || []
+        }, { merge: true });
+      }
+      showToast(`Imported ${parsedBulkWorks.length} work(s)!`);
+      parsedBulkWorks = [];
+      document.getElementById('workExcelInput').value = '';
+      document.getElementById('workBulkPreview').classList.add('hidden');
+      await renderWorkManagementSection();
+    } catch (err) {
+      alert('Bulk Work Import Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Import Work List';
+    }
+  };
+
+  window.saveSingleWork = async () => {
+    const code = document.getElementById('workCodeInput').value.trim();
+    const name = document.getElementById('workNameInput').value.trim();
+    const site = document.getElementById('workSiteInput').value.trim();
+    if (!code || !name) {
+      showToast('Work Code and Work Name are required');
+      return;
+    }
+    const checkedSups = Array.from(document.querySelectorAll('.w-sup-chk:checked')).map(cb => cb.value);
+    const btn = document.getElementById('btnSaveSingleWork');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const safeId = code.replace(/[^a-zA-Z0-9_-]/g, '_');
+      await db.collection('work_list').doc(safeId).set({
+        work_code: code,
+        work_name: name,
+        work_site: site,
+        assigned_supervisors: checkedSups
+      });
+      document.getElementById('workCodeInput').value = '';
+      document.getElementById('workNameInput').value = '';
+      document.getElementById('workSiteInput').value = '';
+      document.querySelectorAll('.w-sup-chk').forEach(cb => cb.checked = false);
+      showToast('Work & Supervisor Tagging Saved!');
+      await renderWorkManagementSection();
+    } catch (err) {
+      alert('Error saving work: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Work & Tagging';
+    }
+  };
+
+  window.editWorkItem = (workCode) => {
+    const w = allWorksList.find(x => x.work_code === workCode);
+    if (!w) return;
+    document.getElementById('workCodeInput').value = w.work_code || '';
+    document.getElementById('workNameInput').value = w.work_name || '';
+    document.getElementById('workSiteInput').value = w.work_site || '';
+    const assigned = w.assigned_supervisors || [];
+    document.querySelectorAll('.w-sup-chk').forEach(cb => {
+      cb.checked = assigned.includes(cb.value);
+    });
+    document.getElementById('workCodeInput').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  window.deleteWorkItem = async (workCode) => {
+    if (!confirm('Delete work ' + workCode + '?')) return;
+    const safeId = workCode.replace(/[^a-zA-Z0-9_-]/g, '_');
+    await db.collection('work_list').doc(safeId).delete();
+    showToast('Work deleted');
+    await renderWorkManagementSection();
+  };
+
+  async function renderWorkManagementSection() {
+    await loadAllWorksFromDB();
+    const uSnap = await db.collection('users').get();
+    const supNameMap = {};
+    let chkHtml = '';
+    uSnap.forEach(d => {
+      const u = d.data();
+      supNameMap[u.email] = u.name;
+      if (u.role === 'supervisor') {
+        chkHtml += `
+          <label class="v-chk-item">
+            <input type="checkbox" class="w-sup-chk" value="${u.email}" />
+            <span><strong>${u.name}</strong> (${u.email})</span>
+          </label>`;
+      }
+    });
+    document.getElementById('workSupervisorCheckboxes').innerHTML = chkHtml || '<span style="font-size:13px; color:var(--muted);">No supervisors created yet.</span>';
+
+    const listBox = document.getElementById('adminWorkListDisplay');
+    if (allWorksList.length === 0) {
+      listBox.innerHTML = '<span style="font-size:13px; color:var(--muted);">No works added yet.</span>';
+      return;
+    }
+
+    let html = '<table><tr><th>Work Code</th><th>Work Name</th><th>Tagged Supervisor(s)</th><th>Action</th></tr>';
+    allWorksList.forEach(w => {
+      const sups = (w.assigned_supervisors || []);
+      const supPills = sups.length > 0
+        ? sups.map(em => `<span class="tag-pill">${supNameMap[em] || em}</span>`).join(' ')
+        : '<span style="font-size:11px; color:var(--danger);">Not Tagged</span>';
+      html += `
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">${w.work_code}</td>
+          <td>${w.work_name}${w.work_site ? `<br><span style="font-size:11px; color:var(--muted);">Site: ${w.work_site}</span>` : ''}</td>
+          <td>${supPills}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-blue btn-sm" onclick="editWorkItem('${w.work_code.replace(/'/g, "\\'")}')">Edit / Tag</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteWorkItem('${w.work_code.replace(/'/g, "\\'")}')">Delete</button>
+          </td>
+        </tr>`;
+    });
+    html += '</table>';
+    listBox.innerHTML = html;
   }
 
   // Admin Job Card Explorer & Status Report
@@ -1507,7 +1798,7 @@
     XLSX.writeFile(wb, `${vName}_${adminStatusFilter}_Report.xlsx`);
   };
 
-  // Template & Logo Editor Functions
+  // Template & Logo Editor Functions (Form 4A & Form 4B)
   function populateTemplateEditorFields() {
     document.getElementById('tplTitle').value = activeFormTemplate.title;
     document.getElementById('tplSubTitle').value = activeFormTemplate.subTitle;
@@ -1520,28 +1811,40 @@
     document.getElementById('tplReceiptTitle').value = activeFormTemplate.receiptTitle;
     document.getElementById('tplRecNameLabel').value = activeFormTemplate.recNameLabel;
     document.getElementById('tplRecSignLabel').value = activeFormTemplate.recSignLabel;
+
+    document.getElementById('tpl4BTitle').value = activeFormTemplate.f4bTitle;
+    document.getElementById('tpl4BSubTitle').value = activeFormTemplate.f4bSubTitle;
+    document.getElementById('tpl4BDesc').value = activeFormTemplate.f4bDesc;
+    document.getElementById('tpl4BIntro').value = activeFormTemplate.f4bIntro;
+    document.getElementById('tpl4BSignLabel').value = activeFormTemplate.f4bSignLabel;
+    document.getElementById('tpl4BNote').value = activeFormTemplate.f4bNote;
+
     updateLogoGuideSlots();
     syncGuideText();
   }
 
   window.syncGuideText = () => {
-    document.getElementById('guideTitlePreview').textContent = document.getElementById('tplTitle').value || 'ফর্ম ৪এ (Form 4A)';
+    document.getElementById('guideTitlePreview').textContent = document.getElementById('tplTitle').value || 'ফর্ম ৪-ক (Form 4A)';
     document.getElementById('guideSubTitlePreview').textContent = document.getElementById('tplSubTitle').value || '';
     document.getElementById('guideDescPreview').textContent = document.getElementById('tplFormDesc').value || '';
+
+    document.getElementById('guide4BTitlePreview').textContent = document.getElementById('tpl4BTitle').value || 'ফর্ম ৪-খ (Form 4B)';
+    document.getElementById('guide4BSubTitlePreview').textContent = document.getElementById('tpl4BSubTitle').value || '';
+    document.getElementById('guide4BDescPreview').textContent = document.getElementById('tpl4BDesc').value || '';
   };
 
   function updateLogoGuideSlots() {
-    const leftSlot = document.getElementById('guideLeftLogoSlot');
-    const rightSlot = document.getElementById('guideRightLogoSlot');
-    leftSlot.innerHTML = activeFormTemplate.leftLogo
-      ? `<img src="${activeFormTemplate.leftLogo}" alt="Left Logo" />`
-      : 'Left Logo<br>(Optional)';
-    rightSlot.innerHTML = activeFormTemplate.rightLogo
-      ? `<img src="${activeFormTemplate.rightLogo}" alt="Right Logo" />`
-      : 'Right Logo<br>(Optional)';
+    document.getElementById('guideLeftLogoSlot').innerHTML = activeFormTemplate.leftLogo
+      ? `<img src="${activeFormTemplate.leftLogo}" alt="Left Logo" />` : 'Left Logo<br>(Optional)';
+    document.getElementById('guideRightLogoSlot').innerHTML = activeFormTemplate.rightLogo
+      ? `<img src="${activeFormTemplate.rightLogo}" alt="Right Logo" />` : 'Right Logo<br>(Optional)';
+    document.getElementById('guide4BLeftLogoSlot').innerHTML = activeFormTemplate.f4bLeftLogo
+      ? `<img src="${activeFormTemplate.f4bLeftLogo}" alt="Left Logo" />` : 'Left Logo<br>(Optional)';
+    document.getElementById('guide4BRightLogoSlot').innerHTML = activeFormTemplate.f4bRightLogo
+      ? `<img src="${activeFormTemplate.f4bRightLogo}" alt="Right Logo" />` : 'Right Logo<br>(Optional)';
   }
 
-  window.handleLogoUpload = (input, side) => {
+  window.handleLogoUpload = (input, targetKey) => {
     const file = input.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1550,37 +1853,34 @@
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const MAX_DIM = 180;
-        let w = img.width;
-        let h = img.height;
+        let w = img.width, h = img.height;
         if (w > MAX_DIM || h > MAX_DIM) {
           if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
           else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
         }
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressedDataUrl = canvas.toDataURL('image/png', 0.85);
-        if (side === 'left') activeFormTemplate.leftLogo = compressedDataUrl;
-        else activeFormTemplate.rightLogo = compressedDataUrl;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/png', 0.85);
+        if (targetKey === '4a_left') activeFormTemplate.leftLogo = compressed;
+        else if (targetKey === '4a_right') activeFormTemplate.rightLogo = compressed;
+        else if (targetKey === '4b_left') activeFormTemplate.f4bLeftLogo = compressed;
+        else if (targetKey === '4b_right') activeFormTemplate.f4bRightLogo = compressed;
         updateLogoGuideSlots();
-        showToast((side === 'left' ? 'Left' : 'Right') + ' logo loaded! Click Save to publish.');
+        showToast('Logo loaded! Click Save to publish.');
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   };
 
-  window.removeLogo = (side) => {
-    if (side === 'left') {
-      activeFormTemplate.leftLogo = '';
-      document.getElementById('inputLeftLogo').value = '';
-    } else {
-      activeFormTemplate.rightLogo = '';
-      document.getElementById('inputRightLogo').value = '';
-    }
+  window.removeLogo = (targetKey) => {
+    if (targetKey === '4a_left') { activeFormTemplate.leftLogo = ''; document.getElementById('inputLeftLogo').value = ''; }
+    else if (targetKey === '4a_right') { activeFormTemplate.rightLogo = ''; document.getElementById('inputRightLogo').value = ''; }
+    else if (targetKey === '4b_left') { activeFormTemplate.f4bLeftLogo = ''; document.getElementById('input4BLeftLogo').value = ''; }
+    else if (targetKey === '4b_right') { activeFormTemplate.f4bRightLogo = ''; document.getElementById('input4BRightLogo').value = ''; }
     updateLogoGuideSlots();
-    showToast((side === 'left' ? 'Left' : 'Right') + ' logo removed');
+    showToast('Logo removed');
   };
 
   function collectTemplateFromEditor() {
@@ -1597,11 +1897,20 @@
       repSignLabel: document.getElementById('tplRepSignLabel').value.trim(),
       receiptTitle: document.getElementById('tplReceiptTitle').value.trim(),
       recNameLabel: document.getElementById('tplRecNameLabel').value.trim(),
-      recSignLabel: document.getElementById('tplRecSignLabel').value.trim()
+      recSignLabel: document.getElementById('tplRecSignLabel').value.trim(),
+
+      f4bLeftLogo: activeFormTemplate.f4bLeftLogo || '',
+      f4bRightLogo: activeFormTemplate.f4bRightLogo || '',
+      f4bTitle: document.getElementById('tpl4BTitle').value.trim() || DEFAULT_FORM_TEMPLATE.f4bTitle,
+      f4bSubTitle: document.getElementById('tpl4BSubTitle').value.trim(),
+      f4bDesc: document.getElementById('tpl4BDesc').value.trim(),
+      f4bIntro: document.getElementById('tpl4BIntro').value.trim(),
+      f4bSignLabel: document.getElementById('tpl4BSignLabel').value.trim(),
+      f4bNote: document.getElementById('tpl4BNote').value.trim()
     };
   }
 
-  window.saveFormTemplate = async () => {
+  window.saveFormTemplates = async () => {
     const btn = document.getElementById('btnSaveTemplate');
     btn.disabled = true;
     btn.textContent = 'Saving...';
@@ -1609,25 +1918,27 @@
       const updated = collectTemplateFromEditor();
       await db.collection('app_settings').doc('form4a_template').set(updated);
       activeFormTemplate = updated;
-      showToast('Form 4A Format & Logos Saved Live!');
+      showToast('Form 4A & 4B Settings Saved Live!');
     } catch (err) {
       alert('Error saving template: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '💾 Save Form 4A Format & Logos';
+      btn.textContent = '💾 Save Form 4A & 4B Settings';
     }
   };
 
   window.resetDefaultTemplate = () => {
-    if (!confirm('Reset all Form 4A texts & logos back to default?')) return;
+    if (!confirm('Reset all Form 4A & 4B texts & logos back to default?')) return;
     activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
     populateTemplateEditorFields();
     showToast('Reset to default (Click Save to apply)');
   };
 
-  window.previewCurrentFormTemplate = () => {
-    const tempTpl = collectTemplateFromEditor();
-    const dummyData = {
+  function getDummyPreviewData() {
+    return {
+      work_code: '3212008011/WC/99999',
+      work_name: 'SAMPLE WORK NAME FOR PREVIEW',
+      memo_no: '',
       from_date: '',
       to_date: '',
       total_days: '',
@@ -1638,7 +1949,16 @@
         { name: 'SAMPLE APPLICANT 2', jc: 'WB-16-007-011-001/102' }
       ]
     };
-    renderForm4APrintSheet(dummyData, tempTpl);
+  }
+
+  window.previewCurrentForm4ATemplate = () => {
+    const tempTpl = collectTemplateFromEditor();
+    openFormPrintModal(getDummyPreviewData(), '4a', tempTpl);
+  };
+
+  window.previewCurrentForm4BTemplate = () => {
+    const tempTpl = collectTemplateFromEditor();
+    openFormPrintModal(getDummyPreviewData(), '4b', tempTpl);
   };
 
   document.getElementById('toggleAppActive').addEventListener('change', async (e) => {
@@ -1652,29 +1972,26 @@
     const snap = await db.collection('form_4a_submissions').orderBy('created_ts', 'desc').get();
     cachedAdminForms = [];
     if (snap.empty) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A submitted by supervisors yet.</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A / 4B submitted yet.</span>';
       return;
     }
 
-    let html = '<table><tr><th>Date</th><th>Village</th><th>Supervisor</th><th>Workers & Pages</th><th>Work Period</th><th>Action</th></tr>';
+    let html = '<table><tr><th>Village</th><th>Supervisor</th><th>Work Code & Name</th><th>Workers</th><th>Download / Action</th></tr>';
     snap.forEach(doc => {
       const f = { id: doc.id, ...doc.data() };
       cachedAdminForms.push(f);
-      const vLabel = vNameGlobalMap[f.village_code] ? `${vNameGlobalMap[f.village_code]} (${f.village_code})` : f.village_code;
-      const totalSheets = Math.ceil(f.workers.length / 12);
-      const periodStr = (f.from_date || f.to_date)
-        ? `${formatDateDisplay(f.from_date, '---')} to ${formatDateDisplay(f.to_date, '---')}${f.total_days ? ' (' + f.total_days + 'd)' : ''}`
-        : 'Not Specified';
+      const vLabel = vNameGlobalMap[f.village_code] || f.village_code;
+      const totalSheets = Math.ceil(f.workers.length / 10);
 
       html += `
         <tr>
-          <td>${formatDateDisplay(f.app_date, '---')}</td>
           <td>${vLabel}</td>
           <td><strong>${f.supervisor_name}</strong></td>
-          <td><b>${f.workers.length}</b> workers (${totalSheets} Form${totalSheets > 1 ? 's' : ''})</td>
-          <td>${periodStr}</td>
+          <td><span style="font-family:monospace; font-weight:700;">${f.work_code || '---'}</span><br><span style="font-size:11.5px; color:#374151;">${f.work_name || ''}</span></td>
+          <td><b>${f.workers.length}</b> (${totalSheets}p)</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-blue btn-sm" onclick="openForm4APreviewById('${f.id}')">PDF / Print</button>
+            <button class="btn btn-blue btn-sm" onclick="openFormPreviewById('${f.id}', '4a')">📄 4A PDF</button>
+            <button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 4B PDF</button>
             <button class="btn btn-danger btn-sm" onclick="deleteForm4ASubmission('${f.id}', 'admin')">Delete</button>
           </td>
         </tr>`;
@@ -1684,9 +2001,9 @@
   };
 
   window.deleteForm4ASubmission = async (id, caller = 'admin') => {
-    if (!confirm('Are you sure you want to delete this Form 4A record?')) return;
+    if (!confirm('Are you sure you want to delete this Form 4A & 4B record?')) return;
     await db.collection('form_4a_submissions').doc(id).delete();
-    showToast('Form 4A record deleted');
+    showToast('Record deleted');
     if (caller === 'supervisor') {
       await loadSupervisorSubmittedForms();
     } else {
@@ -1696,7 +2013,7 @@
 
   window.exportAllForm4AToExcel = () => {
     if (cachedAdminForms.length === 0) {
-      showToast('No Form 4A records to export');
+      showToast('No records to export');
       return;
     }
     const flatRows = [];
@@ -1704,12 +2021,15 @@
       f.workers.forEach((w, idx) => {
         flatRows.push({
           'Form ID': f.id,
-          'Sheet No': Math.floor(idx / 12) + 1,
+          'Sheet No': Math.floor(idx / 10) + 1,
           'Application Date': formatDateDisplay(f.app_date, ''),
           'Village Code': f.village_code,
           'Village Name': vNameGlobalMap[f.village_code] || f.village_code,
           'Supervisor': f.supervisor_name,
-          'Sl No': (idx % 12) + 1,
+          'Work Code': f.work_code || '',
+          'Work Name': f.work_name || '',
+          'Memo No': f.memo_no || '',
+          'Sl No': (idx % 10) + 1,
           'Job Card No': w.jc,
           'Applicant No': w.appNo,
           'Applicant Name': w.name,
@@ -1722,8 +2042,8 @@
 
     const ws = XLSX.utils.json_to_sheet(flatRows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Form_4A_Demands");
-    XLSX.writeFile(wb, "VBGRAMG_Form4A_Demands_" + new Date().toISOString().slice(0,10) + ".xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, "Form_4A_4B_Demands");
+    XLSX.writeFile(wb, "VBGRAMG_Form4A_4B_Demands_" + new Date().toISOString().slice(0,10) + ".xlsx");
   };
 
   document.getElementById('excelFileInput').addEventListener('change', (e) => {
@@ -1958,7 +2278,7 @@
   }
 
   // ================= SUPERVISOR FUNCTIONS =================
-  window.openSupSubView = (viewName) => {
+  window.openSupSubView = async (viewName) => {
     document.getElementById('supHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('supJobCardView').classList.toggle('hidden', viewName !== 'list');
     document.getElementById('supCreate4AView').classList.toggle('hidden', viewName !== 'create4a');
@@ -1969,6 +2289,7 @@
       document.getElementById('searchInput').value = '';
       refreshSupFilteredView();
     } else if (viewName === 'create4a') {
+      await populateSupervisorWorkDropdown();
       const vName = vNameGlobalMap[activeVillageCode] || '';
       if (!document.getElementById('f4aPlace').value && vName !== activeVillageCode) {
         document.getElementById('f4aPlace').value = vName;
@@ -1979,6 +2300,34 @@
       loadSupervisorSubmittedForms();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  async function populateSupervisorWorkDropdown() {
+    await loadAllWorksFromDB();
+    const userEmail = auth.currentUser.email.toLowerCase();
+    const isAdm = (userEmail === MASTER_ADMIN) || (currentUserProfile?.role === 'admin');
+    const myWorks = isAdm
+      ? allWorksList
+      : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
+
+    const sel = document.getElementById('f4aWorkCodeSelect');
+    if (myWorks.length === 0) {
+      sel.innerHTML = '<option value="">No work tagged to you yet (Contact Admin)</option>';
+      document.getElementById('f4aWorkNameDisplay').value = '';
+      return;
+    }
+
+    sel.innerHTML = '<option value="">-- Select Work Code --</option>' +
+      myWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 45)}${w.work_name.length > 45 ? '...' : ''}</option>`).join('');
+  }
+
+  window.onSupervisorSelectWorkCode = () => {
+    const code = document.getElementById('f4aWorkCodeSelect').value;
+    const found = allWorksList.find(w => w.work_code === code);
+    document.getElementById('f4aWorkNameDisplay').value = found ? found.work_name : '';
+    if (found && found.work_site && !document.getElementById('f4aPlace').value) {
+      document.getElementById('f4aPlace').value = found.work_site;
+    }
   };
 
   window.loadSupervisorDashboard = async (userInfoArg) => {
@@ -2137,7 +2486,7 @@
     container.innerHTML = pageSlice.map(w => renderWorkerCardHTML(w, familyMap)).join('');
   }
 
-  // ================= FORM 4A BUILDER & MULTI-PAGE PDF GENERATOR =================
+  // ================= FORM 4A & FORM 4B BUILDER (10 ROWS PER SHEET) =================
   document.getElementById('f4aSearchInput').addEventListener('input', (e) => {
     renderForm4ASearchResults(e.target.value.trim().toLowerCase());
   });
@@ -2217,22 +2566,22 @@
   function renderForm4ASelectedList() {
     const total = selectedWorkers4A.length;
     document.getElementById('f4aSelectedCount').textContent = total;
-    const sheets = total > 0 ? Math.ceil(total / 12) : 0;
-    document.getElementById('f4aPageCountBadge').textContent = sheets > 1 ? `(${sheets} Form 4A Sheets)` : '';
+    const sheets = total > 0 ? Math.ceil(total / 10) : 0;
+    document.getElementById('f4aPageCountBadge').textContent = sheets > 1 ? `(${sheets} Pages Each)` : '';
 
     const box = document.getElementById('f4aSelectedList');
     if (total === 0) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">Search & add workers from below (More than 12 workers will automatically generate extra Form 4A sheets).</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below (Auto-splits every 10 workers per page).</span>';
       return;
     }
 
     let html = '';
     selectedWorkers4A.forEach((w, i) => {
-      if (i % 12 === 0 && total > 12) {
-        const sheetNum = Math.floor(i / 12) + 1;
-        html += `<div class="form-page-divider">Form 4A — Sheet ${sheetNum}</div>`;
+      if (i % 10 === 0 && total > 10) {
+        const sheetNum = Math.floor(i / 10) + 1;
+        html += `<div class="form-page-divider">Sheet ${sheetNum}</div>`;
       }
-      const slInSheet = (i % 12) + 1;
+      const slInSheet = (i % 10) + 1;
       html += `
         <div class="selected-chip">
           <div>
@@ -2259,20 +2608,29 @@
     }
   };
 
-  window.submitAndGenerateForm4A = async () => {
+  window.submitAndGenerateBothForms = async () => {
     if (selectedWorkers4A.length === 0) {
-      showToast('Please add at least 1 worker to Form 4A');
+      showToast('Please add at least 1 worker (Job Card No)');
       return;
     }
+    const workCode = document.getElementById('f4aWorkCodeSelect').value.trim();
+    if (!workCode) {
+      showToast('Please select a Work Code (Mandatory)');
+      return;
+    }
+    const workObj = allWorksList.find(w => w.work_code === workCode);
+    const workName = workObj ? workObj.work_name : document.getElementById('f4aWorkNameDisplay').value.trim();
+
     const fromDate = document.getElementById('f4aFromDate').value || '';
     const toDate = document.getElementById('f4aToDate').value || '';
     const totalDays = document.getElementById('f4aTotalDays').value.trim() || '';
     const appDate = document.getElementById('f4aAppDate').value || '';
     const place = document.getElementById('f4aPlace').value.trim() || '';
+    const memoNo = document.getElementById('f4bMemoNo').value.trim() || '';
 
     const btn = document.getElementById('btnSubmitForm4A');
     btn.disabled = true;
-    btn.textContent = 'Saving & Generating PDF...';
+    btn.textContent = 'Generating Form 4A & 4B...';
 
     try {
       await loadFormTemplateFromDB();
@@ -2280,6 +2638,9 @@
         village_code: activeVillageCode,
         supervisor_email: auth.currentUser.email.toLowerCase(),
         supervisor_name: currentUserProfile?.name || auth.currentUser.email,
+        work_code: workCode,
+        work_name: workName,
+        memo_no: memoNo,
         from_date: fromDate,
         to_date: toDate,
         total_days: totalDays,
@@ -2290,18 +2651,18 @@
       };
 
       await db.collection('form_4a_submissions').add(payload);
-      showToast('Form 4A Submitted & Ready to Print!');
+      showToast('Both Form 4A & Form 4B Generated!');
       
-      renderForm4APrintSheet(payload, activeFormTemplate);
+      openFormPrintModal(payload, '4a', activeFormTemplate);
       
       selectedWorkers4A = [];
       renderForm4ASelectedList();
       renderForm4ASearchResults('');
     } catch (err) {
-      alert('Error submitting Form 4A: ' + err.message);
+      alert('Error generating forms: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit & Generate Form 4A PDF';
+      btn.textContent = 'Submit & Generate Form 4A + Form 4B';
     }
   };
 
@@ -2313,7 +2674,7 @@
       .get();
 
     if (snap.empty) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">You have not submitted any Form 4A yet.</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">You have not submitted any forms yet.</span>';
       return;
     }
 
@@ -2324,21 +2685,18 @@
 
     box.innerHTML = items.map(f => {
       const vLabel = vNameGlobalMap[f.village_code] || f.village_code;
-      const totalSheets = Math.ceil(f.workers.length / 12);
-      const workTxt = (f.from_date || f.to_date)
-        ? `Work: ${formatDateDisplay(f.from_date, '---')} to ${formatDateDisplay(f.to_date, '---')}${f.total_days ? ' (' + f.total_days + ' Days)' : ''}`
-        : 'Work Dates: Blank (Manual)';
-      const appTxt = f.app_date ? `Applied on: ${formatDateDisplay(f.app_date)}` : `Created: ${new Date(f.created_ts).toLocaleDateString('en-IN')}`;
+      const totalSheets = Math.ceil(f.workers.length / 10);
 
       return `
         <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <div>
-            <div style="font-weight:700; font-size:14px; color:var(--primary);">${vLabel} • ${f.workers.length} Applicant(s) (${totalSheets} Form${totalSheets > 1 ? 's' : ''})</div>
-            <div style="font-size:12px; color:#374151;">${workTxt}</div>
-            <div style="font-size:11px; color:var(--muted);">${appTxt}</div>
+            <div style="font-weight:700; font-size:14px; color:var(--primary);">${vLabel} • ${f.workers.length} Applicant(s) (${totalSheets}p)</div>
+            <div style="font-size:12px; font-weight:700; color:var(--accent); font-family:monospace;">Work Code: ${f.work_code || '---'}</div>
+            <div style="font-size:11.5px; color:#374151;">${f.work_name || ''}</div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-blue btn-sm" onclick="openForm4APreviewById('${f.id}')">📄 PDF</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-blue btn-sm" onclick="openFormPreviewById('${f.id}', '4a')">📄 Form 4A PDF</button>
+            <button class="btn btn-purple btn-sm" onclick="openFormPreviewById('${f.id}', '4b')">📋 Form 4B PDF</button>
             <button class="btn btn-danger btn-sm" onclick="deleteForm4ASubmission('${f.id}', 'supervisor')">Delete</button>
           </div>
         </div>
@@ -2346,7 +2704,7 @@
     }).join('');
   };
 
-  window.openForm4APreviewById = async (docId) => {
+  window.openFormPreviewById = async (docId, formType = '4a') => {
     await loadFormTemplateFromDB();
     let record = cachedAdminForms.find(x => x.id === docId);
     if (!record) {
@@ -2354,11 +2712,32 @@
       if (!snap.exists) return;
       record = snap.data();
     }
-    renderForm4APrintSheet(record, activeFormTemplate);
+    openFormPrintModal(record, formType, activeFormTemplate);
   };
 
-  window.closeForm4AModal = () => {
-    document.getElementById('form4aModal').classList.add('hidden');
+  window.openFormPrintModal = (data, formType = '4a', tpl = activeFormTemplate) => {
+    activeModalRecord = data;
+    activeModalType = formType;
+    if (formType === '4b') {
+      renderForm4BPrintSheet(data, tpl);
+    } else {
+      renderForm4APrintSheet(data, tpl);
+    }
+    document.getElementById('formPrintModal').classList.remove('hidden');
+  };
+
+  window.switchModalFormType = (type) => {
+    if (!activeModalRecord) return;
+    activeModalType = type;
+    if (type === '4b') {
+      renderForm4BPrintSheet(activeModalRecord, activeFormTemplate);
+    } else {
+      renderForm4APrintSheet(activeModalRecord, activeFormTemplate);
+    }
+  };
+
+  window.closeFormModal = () => {
+    document.getElementById('formPrintModal').classList.add('hidden');
   };
 
   function toBengaliDigits(num) {
@@ -2376,13 +2755,14 @@
     return (str || '').replace(/\n/g, '<br>');
   }
 
+  // ================= RENDER NEW FORM 4A (10 ROWS + PASSBOOK COL) =================
   function renderForm4APrintSheet(data, tpl = activeFormTemplate) {
-    const area = document.getElementById('form4aPrintArea');
+    const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
     
     const chunks = [];
-    for (let i = 0; i < allWorkers.length; i += 12) {
-      chunks.push(allWorkers.slice(i, i + 12));
+    for (let i = 0; i < allWorkers.length; i += 10) {
+      chunks.push(allWorkers.slice(i, i + 10));
     }
     if (chunks.length === 0) chunks.push([]);
 
@@ -2400,14 +2780,15 @@
 
     area.innerHTML = chunks.map((chunkWorkers, pageIdx) => {
       const rowsHtml = [];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 10; i++) {
         const w = chunkWorkers[i];
         rowsHtml.push(`
           <tr>
-            <td style="text-align:center; width:60px;">${toBengaliDigits(i + 1)}</td>
+            <td style="text-align:center; width:55px;">${toBengaliDigits(i + 1)}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:13px; width:230px;">${w ? w.jc : ''}</td>
-            <td style="width:165px;"></td>
+            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="width:105px;"></td>
+            <td style="width:150px;"></td>
           </tr>
         `);
       }
@@ -2447,6 +2828,7 @@
                 <th>ক্রমিক নং</th>
                 <th>আবেদনকারী সদস্যের নাম</th>
                 <th>জব কার্ড নম্বর (Job Card No.)</th>
+                <th>পাশ বই নং</th>
                 <th>আবেদনকারীর স্বাক্ষর / টিপছাপ</th>
               </tr>
             </thead>
@@ -2486,8 +2868,123 @@
         </div>
       `;
     }).join('');
+  }
 
-    document.getElementById('form4aModal').classList.remove('hidden');
+  // ================= RENDER NEW FORM 4B (EXACT UPLOADED FORMAT - 10 ROWS) =================
+  function renderForm4BPrintSheet(data, tpl = activeFormTemplate) {
+    const area = document.getElementById('formPrintArea');
+    const allWorkers = data.workers || [];
+
+    const chunks = [];
+    for (let i = 0; i < allWorkers.length; i += 10) {
+      chunks.push(allWorkers.slice(i, i + 10));
+    }
+    if (chunks.length === 0) chunks.push([]);
+
+    const totalPages = chunks.length;
+    document.getElementById('modalTitleText').textContent = `${tpl.f4bTitle} — ${totalPages} Page(s) • Print / Save PDF`;
+
+    const fromDateStr = data.from_date ? toBengaliDigits(formatDateDisplay(data.from_date)) : '';
+    const toDateStr = data.to_date ? toBengaliDigits(formatDateDisplay(data.to_date)) : '';
+    const appDateStr = data.app_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.app_date))}</strong>` : '____________________';
+    const memoStr = data.memo_no ? `<strong>${data.memo_no}</strong>` : '________________________';
+
+    const leftLogoHtml = tpl.f4bLeftLogo ? `<div class="a4-logo-box"><img src="${tpl.f4bLeftLogo}" alt="Logo" /></div>` : (tpl.f4bRightLogo ? '<div class="a4-logo-box"></div>' : '');
+    const rightLogoHtml = tpl.f4bRightLogo ? `<div class="a4-logo-box"><img src="${tpl.f4bRightLogo}" alt="Logo" /></div>` : (tpl.f4bLeftLogo ? '<div class="a4-logo-box"></div>' : '');
+
+    area.innerHTML = chunks.map((chunkWorkers, pageIdx) => {
+      const rowsHtml = [];
+      for (let i = 0; i < 10; i++) {
+        const w = chunkWorkers[i];
+        rowsHtml.push(`
+          <tr>
+            <td style="text-align:center; width:60px;">${i + 1}</td>
+            <td style="font-weight:600;">${w ? w.name : ''}</td>
+            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="text-align:center; width:115px;">${w ? fromDateStr : ''}</td>
+            <td style="text-align:center; width:115px;">${w ? toDateStr : ''}</td>
+          </tr>
+        `);
+      }
+
+      const firstApplicantName = chunkWorkers[0] ? chunkWorkers[0].name : '……………………………………………………………….';
+      const placeAndTime = [data.place, (fromDateStr && toDateStr) ? `${fromDateStr} হতে ${toDateStr}` : ''].filter(Boolean).join(', ');
+      const pageBreakClass = (pageIdx < totalPages - 1) ? 'page-break' : '';
+      const pageTagHtml = totalPages > 1 ? `<div class="a4-page-tag">পাতা ${toBengaliDigits(pageIdx + 1)} / ${toBengaliDigits(totalPages)}</div>` : '';
+
+      return `
+        <div class="a4-sheet ${pageBreakClass}">
+          <div>
+            <div class="a4-header-wrap">
+              ${pageTagHtml}
+              ${leftLogoHtml}
+              <div class="a4-header-center">
+                <h2>${tpl.f4bTitle}</h2>
+                <h3>${tpl.f4bSubTitle}</h3>
+                <p>${tpl.f4bDesc}</p>
+              </div>
+              ${rightLogoHtml}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin:10px 0 6px; font-weight:600;">
+              <div>মেমো নংঃ ${memoStr}</div>
+              <div>তারিখঃ ${appDateStr}</div>
+            </div>
+
+            <div style="margin:6px 0;">
+              শ্রী/ শ্রীমতি <strong>${firstApplicantName}</strong> ${chunkWorkers.length > 1 ? `ও অন্যান্য (${toBengaliDigits(chunkWorkers.length)} জন)` : ''}
+            </div>
+
+            <p style="margin:4px 0 8px;">${tpl.f4bIntro}</p>
+          </div>
+
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th>ক্রমিক নং</th>
+                <th>আবেদনকারীর নাম</th>
+                <th>রেজিস্ট্রেশন নং / জবকার্ড নং</th>
+                <th>কোন তারিখ থেকে</th>
+                <th>কোন তারিখ পর্যন্ত</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml.join('')}
+            </tbody>
+          </table>
+
+          <div>
+            <div style="margin-top:8px; line-height:1.55;">
+              <div style="font-weight:700; text-decoration:underline; margin-bottom:2px;">কাজের সাধারণ বিবরণ:</div>
+              <div>কাজের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
+              <div>কাজের কোডঃ <strong style="font-family:monospace;">${data.work_code || '____________________________________________________'}</strong></div>
+              <div>কাজের স্থান ও সময়ঃ <strong>${placeAndTime || '____________________________________________________'}</strong></div>
+            </div>
+
+            <p style="margin:8px 0; font-size:12.5px; text-align:justify;">
+              <strong>${tpl.f4bNote}</strong>
+            </p>
+
+            <div style="text-align:right; margin-top:24px; font-weight:600;">
+              ___________________________________<br>
+              ${tpl.f4bSignLabel}
+            </div>
+
+            <div class="a4-cutline"></div>
+
+            <div style="display:flex; justify-content:space-between; margin:6px 0; font-weight:600;">
+              <div>মেমো নংঃ ${memoStr}</div>
+              <div>তারিখঃ ${appDateStr}</div>
+            </div>
+            <div style="line-height:1.55; margin-top:4px;">
+              <div>আবেদনকারীর নামঃ <strong>${firstApplicantName}</strong> ${chunkWorkers.length > 1 ? `ও অন্যান্য (${toBengaliDigits(chunkWorkers.length)} জন)` : ''}</div>
+              <div>প্রকল্পের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
+              <div style="margin-top:6px; font-weight:700;">প্রতিলিপি</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 </script>
 </body>
