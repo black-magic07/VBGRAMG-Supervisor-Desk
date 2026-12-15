@@ -22,7 +22,14 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
     .hidden { display: none !important; }
     
     header {
@@ -49,7 +56,28 @@
       font-size: 13px;
     }
 
-    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 50px; }
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 16px auto;
+      padding: 0 14px 30px;
+      flex: 1;
+    }
+
+    /* App Copyright Footer */
+    .app-footer {
+      text-align: center;
+      padding: 14px 12px 18px;
+      font-size: 12.5px;
+      color: #4b5563;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      margin-top: auto;
+    }
+    .app-footer strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
 
     .card {
       background: var(--card);
@@ -204,6 +232,7 @@
     .menu-tile.teal { border-left-color: #0d9488; }
     .menu-tile.rose { border-left-color: #e11d48; }
     .menu-tile.indigo { border-left-color: #4338ca; }
+    .menu-tile.emerald { border-left-color: #059669; }
     .menu-tile h3 { margin: 0 0 6px; font-size: 17px; color: #111827; }
     .menu-tile p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 
@@ -318,7 +347,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.07);
     }
     .worker-card.blocked { border-left-color: var(--danger); background: #fffafa; }
-    .wc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .wc-jc { font-size: 13px; font-weight: 700; color: var(--accent); background: #eff6ff; padding: 3px 8px; border-radius: 5px; }
     .wc-appno { font-size: 12px; font-weight: 700; background: #f3f4f6; padding: 3px 8px; border-radius: 5px; }
     .wc-name { font-size: 16px; font-weight: 700; margin: 8px 0 2px; color: #111827; }
@@ -418,7 +447,7 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
 
-    /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY ================= */
+    /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY (BALANCED FULL A4) ================= */
     #formPrintModal {
       position: fixed;
       inset: 0;
@@ -441,7 +470,7 @@
       flex-wrap: wrap;
     }
 
-    /* A4 Portrait Sheet (Both Form 4A & Form 4B) */
+    /* A4 Portrait Sheet (1 Form per Full A4 Page, Balanced Spacing, No Awkward White Gaps) */
     .a4-sheet {
       width: 100%;
       max-width: 794px;
@@ -449,83 +478,91 @@
       margin: 0 auto 20px;
       background: #fff;
       color: #000;
-      padding: 22px 28px;
+      padding: 24px 30px;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
       font-family: "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
-      line-height: 1.42;
-      font-size: 13.5px;
+      line-height: 1.48;
+      font-size: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
     }
 
     .a4-header-wrap {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid #222;
       position: relative;
     }
     .a4-logo-box {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .a4-logo-box img { max-width: 64px; max-height: 64px; object-fit: contain; }
+    .a4-logo-box img { max-width: 68px; max-height: 68px; object-fit: contain; }
     .a4-header-center { text-align: center; flex: 1; }
     .a4-page-tag {
       position: absolute;
       right: 0;
-      top: -10px;
+      top: -12px;
       font-size: 10.5px;
       font-weight: 700;
       border: 1px solid #000;
-      padding: 1px 5px;
+      padding: 1px 6px;
       background: #fff;
     }
-    .a4-header-center h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .a4-header-center h3 { margin: 2px 0; font-size: 15px; font-weight: 700; }
-    .a4-header-center p { margin: 2px 0; font-size: 13px; font-weight: 600; }
+    .a4-header-center h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+    .a4-header-center h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; }
+    .a4-header-center p { margin: 0; font-size: 13.5px; font-weight: 600; }
+
     .a4-to-grid {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
-      margin: 8px 0;
-      font-size: 13px;
+      gap: 12px;
+      margin: 6px 0 12px;
+      font-size: 13.5px;
     }
     .a4-to-box { flex: 1; }
-    .a4-or { font-weight: 700; padding-top: 16px; }
-    .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .a4-or { font-weight: 700; padding-top: 18px; }
+
+    /* Larger, well-proportioned table rows to fill the A4 page naturally */
+    .a4-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
     .a4-table th, .a4-table td {
       border: 1px solid #000;
-      padding: 5px 6px;
-      font-size: 12.5px;
+      padding: 6px 8px;
+      font-size: 13.5px;
       color: #000;
     }
-    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 34px; }
-    .a4-table td { height: 36px; }
+    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 40px; }
+    .a4-table td { height: 44px; }
 
+    .a4-bottom-block {
+      margin-top: auto;
+      padding-top: 8px;
+    }
     .a4-sign-row {
       display: flex;
       justify-content: space-between;
-      margin-top: 16px;
-      font-size: 13px;
+      margin-top: 22px;
+      font-size: 13.5px;
     }
     .a4-cutline {
       border-top: 1.5px dashed #000;
-      margin: 14px 0 8px;
+      margin: 18px 0 12px;
     }
     .a4-receipt-title {
       text-align: center;
       font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 5px;
+      font-size: 14.5px;
+      margin-bottom: 6px;
       text-decoration: underline;
     }
 
@@ -540,8 +577,9 @@
         background: #fff !important;
         height: auto !important;
         overflow: visible !important;
+        display: block !important;
       }
-      header, .container, #toast, .modal-toolbar, #assignWork4BModal {
+      header, .container, .app-footer, #toast, .modal-toolbar, #assignWork4BModal {
         display: none !important;
       }
       #formPrintModal {
@@ -563,13 +601,14 @@
         height: 277mm !important;
         min-height: 277mm !important;
         margin: 0 !important;
-        padding: 2mm !important;
+        padding: 3mm 2mm !important;
         display: flex !important;
         flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
+      .a4-table th { height: 38px !important; }
+      .a4-table td { height: 42px !important; }
       .page-break {
         page-break-after: always !important;
         break-after: page !important;
@@ -627,6 +666,10 @@
           <h3>📋 Job Card List & Status Report</h3>
           <p>View Aadhaar Seeded, Authentication, ABPS & eKyc summary report and filter pending workers</p>
         </div>
+        <div class="menu-tile emerald" onclick="openAdminSubView('activejc')">
+          <h3>⭐ Active Job Cards</h3>
+          <p>Workers for whom Form 4A has already been generated — view details & quick-reuse</p>
+        </div>
         <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
           <h3>📥 Received Form 4A & Generate 4B</h3>
           <p>View received Form 4A, assign Work Code to generate Form 4B PDF, or export Excel</p>
@@ -683,6 +726,31 @@
         <span class="page-info" id="adminPageIndicator">Page 1 of 1</span>
         <button class="btn btn-blue btn-sm" id="adminBtnNextPage" onclick="changeAdminPage(1)">Next »</button>
       </div>
+    </div>
+
+    <!-- ADMIN SUB-VIEW: ACTIVE JOB CARDS -->
+    <div id="adminActiveJCView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+        <button class="btn btn-blue btn-sm" onclick="loadAdminActiveJobCards()">Refresh List</button>
+      </div>
+
+      <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+        <h2 style="margin-bottom:4px;">⭐ Active Job Cards (Form 4A Generated Workers)</h2>
+        <p style="font-size:12.5px; color:var(--muted); margin:0;">
+          All workers for whom Form 4A has been generated at least once across all villages.
+        </p>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="adminActiveJCSearch" class="search-input" placeholder="Search Active Job Card No or Name..." oninput="renderAdminActiveJCList()" />
+        <div class="stats-bar">
+          <span>Active Workers Directory</span>
+          <span id="adminActiveJCCount">0 active workers</span>
+        </div>
+      </div>
+
+      <div id="adminActiveJCResults"></div>
     </div>
 
     <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A & GENERATE FORM 4B -->
@@ -1033,6 +1101,10 @@
             <h3>📋 Job Card List & Report</h3>
             <p>View Aadhaar Seeded, Auth, ABPS & eKyc report and filter pending workers</p>
           </div>
+          <div class="menu-tile emerald" onclick="openSupSubView('activejc')">
+            <h3>⭐ Active Job Cards</h3>
+            <p>Workers who already have Form 4A generated — view details & quick-add to Form 4A/4B</p>
+          </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
             <h3>📝 Create Form 4A</h3>
             <p>Select applicants (Job Card No) to generate Form 4A (Work Code optional for Form 4B)</p>
@@ -1070,11 +1142,41 @@
         </div>
       </div>
 
+      <!-- 2B. SUPERVISOR ACTIVE JOB CARDS SUB-VIEW -->
+      <div id="supActiveJCView" class="hidden">
+        <div class="back-bar">
+          <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
+          <button class="btn btn-blue btn-sm" onclick="openSupSubView('create4a')">
+            📝 Open Create Form 4A (<span id="activeJCCartCount">0</span> Selected)
+          </button>
+        </div>
+
+        <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+          <h2 style="margin-bottom:4px;">⭐ Active Job Cards (Previously Generated Form 4A)</h2>
+          <p style="font-size:12.5px; color:var(--muted); margin:0;">
+            Click <b>"+ Add to Form 4A"</b> on any worker below, then click <b>"Open Create Form 4A"</b> to add more new workers or generate Form 4A / 4B directly.
+          </p>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="supActiveJCSearch" class="search-input" placeholder="Search Active Job Card No or Name..." oninput="renderSupActiveJCList()" />
+          <div class="stats-bar">
+            <span id="supActiveJCVillageLbl">Active Workers</span>
+            <span id="supActiveJCCountLbl">0 active workers</span>
+          </div>
+        </div>
+
+        <div id="supActiveJCResults"></div>
+      </div>
+
       <!-- 3. CREATE FORM 4A SUB-VIEW -->
       <div id="supCreate4AView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
-          <span style="font-size:12px; font-weight:700; color:var(--accent);" id="f4aVillageLabel"></span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-outline" onclick="openSupSubView('activejc')">⭐ Add from Active Job Cards</button>
+            <span style="font-size:12px; font-weight:700; color:var(--accent);" id="f4aVillageLabel"></span>
+          </div>
         </div>
 
         <div class="card">
@@ -1084,7 +1186,7 @@
           </div>
 
           <div id="f4aSelectedList" style="margin-bottom:14px;">
-            <span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below (Auto-splits every 10 workers per page).</span>
+            <span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below or from Active Job Cards (Auto-splits every 10 workers per page).</span>
           </div>
 
           <!-- Optional Fields -->
@@ -1114,7 +1216,7 @@
             </div>
           </div>
 
-          <!-- Optional Work Code Selection (Only needed if generating Form 4B right now) -->
+          <!-- Optional Work Code Selection -->
           <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:12px; margin-bottom:12px;">
             <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">
               Optional: Select Work Code only if you also want to generate Form 4B right now (Admin can also generate Form 4B later from Admin Panel)
@@ -1141,7 +1243,7 @@
         </div>
 
         <div class="card">
-          <h2>Add Workers (Job Card No)</h2>
+          <h2>Add More Workers (Search All Job Card No)</h2>
           <input type="text" id="f4aSearchInput" placeholder="Type Job Card No (e.g. 104) or Name to add..." />
           <div id="f4aSearchResults"></div>
         </div>
@@ -1168,6 +1270,11 @@
   </div>
 
 </div>
+
+<!-- COPYRIGHT FOOTER -->
+<footer class="app-footer">
+  &copy; 2026 <strong>Help Point</strong> &bull; VBGRAMG Supervisor Desk
+</footer>
 
 <!-- ASSIGN WORK CODE MODAL TO GENERATE FORM 4B FROM RECEIVED FORM 4A -->
 <div id="assignWork4BModal" class="hidden">
@@ -1248,9 +1355,8 @@
   const MASTER_ADMIN = 'gpsbawali@gmail.com';
   const PAGE_SIZE = 50;
 
-  // Default Form 4A & Form 4B Templates matching exact uploaded formats
+  // Default Form 4A & Form 4B Templates
   const DEFAULT_FORM_TEMPLATE = {
-    // Form 4A
     leftLogo: '',
     rightLogo: '',
     title: 'ফর্ম ৪-ক (Form 4A)',
@@ -1265,7 +1371,6 @@
     recNameLabel: 'আবেদন গ্রহণকারীর নাম: ________________________',
     recSignLabel: 'আবেদন গ্রহণকারী কর্মচারীর স্বাক্ষর ও সীল: _________________________',
 
-    // Form 4B
     f4bLeftLogo: '',
     f4bRightLogo: '',
     f4bTitle: 'ফর্ম ৪-খ (Form 4B)',
@@ -1292,6 +1397,7 @@
   let familyMap = {};
   let activeVillageCode = '';
   let supStatusFilter = 'all';
+  let supActiveJobCardsList = [];
 
   // Admin Job Card Explorer State
   let adminVillageWorkers = [];
@@ -1299,6 +1405,7 @@
   let adminCurrentPage = 1;
   let adminFamilyMap = {};
   let adminStatusFilter = 'all';
+  let adminActiveJobCardsList = [];
 
   let selectedWorkers4A = [];
   let cachedAdminForms = [];
@@ -1402,9 +1509,9 @@
     return 'Filter: ' + (map[key] || 'All Workers');
   }
 
-  function renderWorkerCardHTML(w, famMapObj) {
+  function renderWorkerCardHTML(w, famMapObj, extraRightHtml = '', extraSubBadge = '') {
     const f = getWorkerStatusFlags(w);
-    const famMembers = (famMapObj[w.jc] || []).join(' | ');
+    const famMembers = (famMapObj && famMapObj[w.jc]) ? famMapObj[w.jc].join(' | ') : '';
     const seededBadge = `<span class="badge ${f.isSeededOk ? 'badge-ok' : 'badge-no'}">Seeded: ${w.seeded || 'N/A'}</span>`;
     const authBadge = `<span class="badge ${f.isAuthOk ? 'badge-ok' : 'badge-no'}">Auth: ${w.authDone || 'N/A'}</span>`;
     const abpsBadge = `<span class="badge ${f.isAbpsOk ? 'badge-ok' : 'badge-no'}">ABPS: ${w.abps || 'No'}</span>`;
@@ -1413,8 +1520,12 @@
     return `
       <div class="worker-card ${f.allOk ? '' : 'blocked'}">
         <div class="wc-top">
-          <span class="wc-jc">${w.jc}</span>
-          <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
+          <div>
+            <span class="wc-jc">${w.jc}</span>
+            <span class="wc-appno">App No: ${w.appNo} • ${w.gender || ''}</span>
+            ${extraSubBadge}
+          </div>
+          <div>${extraRightHtml}</div>
         </div>
         <div class="wc-name">${w.aadhaarName || w.name}</div>
         <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
@@ -1424,7 +1535,7 @@
           ${abpsBadge}
           ${ekycBadge}
         </div>
-        <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
+        ${famMembers ? `<div class="wc-family"><strong>Family:</strong> ${famMembers}</div>` : ''}
       </div>
     `;
   }
@@ -1526,6 +1637,7 @@
   window.openAdminSubView = async (viewName) => {
     document.getElementById('adminHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('adminJobCardsView').classList.toggle('hidden', viewName !== 'jobcards');
+    document.getElementById('adminActiveJCView').classList.toggle('hidden', viewName !== 'activejc');
     document.getElementById('adminReceived4AView').classList.toggle('hidden', viewName !== 'received4a');
     document.getElementById('adminWorksView').classList.toggle('hidden', viewName !== 'works');
     document.getElementById('adminTemplate4AView').classList.toggle('hidden', viewName !== 'template4a');
@@ -1535,6 +1647,8 @@
 
     if (viewName === 'jobcards') {
       await initAdminJobCardExplorer();
+    } else if (viewName === 'activejc') {
+      await loadAdminActiveJobCards();
     } else if (viewName === 'received4a') {
       await loadAdminForm4AList();
     } else if (viewName === 'works') {
@@ -1560,7 +1674,78 @@
     openAdminSubView('home');
   }
 
-  // Work List Management (Manual + Bulk Excel + Tagging)
+  // Admin Active Job Cards Loader
+  window.loadAdminActiveJobCards = async () => {
+    const box = document.getElementById('adminActiveJCResults');
+    box.innerHTML = '<div class="card">Loading active job cards...</div>';
+
+    const vDataSnap = await db.collection('village_data').get();
+    const masterWorkerLookup = {};
+    const masterFamilyMap = {};
+
+    vDataSnap.forEach(doc => {
+      const workers = doc.data().workers || [];
+      workers.forEach(w => {
+        masterWorkerLookup[`${w.jc}__${w.appNo}`] = w;
+        if (!masterFamilyMap[w.jc]) masterFamilyMap[w.jc] = [];
+        masterFamilyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
+      });
+    });
+
+    const subSnap = await db.collection('form_4a_submissions').get();
+    const activeMap = {};
+    subSnap.forEach(doc => {
+      const sub = doc.data();
+      (sub.workers || []).forEach(w => {
+        const key = `${w.jc}__${w.appNo}`;
+        if (!activeMap[key]) {
+          const fullInfo = masterWorkerLookup[key] || w;
+          activeMap[key] = {
+            ...fullInfo,
+            jc: w.jc,
+            appNo: w.appNo,
+            name: fullInfo.name || w.name,
+            formCount: 1,
+            lastTs: sub.created_ts || 0
+          };
+        } else {
+          activeMap[key].formCount += 1;
+          if ((sub.created_ts || 0) > activeMap[key].lastTs) {
+            activeMap[key].lastTs = sub.created_ts || 0;
+          }
+        }
+      });
+    });
+
+    adminActiveJobCardsList = Object.values(activeMap).sort((a, b) => b.lastTs - a.lastTs);
+    adminFamilyMap = masterFamilyMap;
+    renderAdminActiveJCList();
+  };
+
+  window.renderAdminActiveJCList = () => {
+    const q = (document.getElementById('adminActiveJCSearch')?.value || '').trim().toLowerCase();
+    const list = !q ? adminActiveJobCardsList : adminActiveJobCardsList.filter(w => {
+      const jcFull = (w.jc || '').toLowerCase();
+      const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+      const pName = (w.name || '').toLowerCase();
+      const aName = (w.aadhaarName || '').toLowerCase();
+      return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || pName.includes(q) || aName.includes(q);
+    });
+
+    document.getElementById('adminActiveJCCount').textContent = `${list.length} active worker(s)`;
+    const box = document.getElementById('adminActiveJCResults');
+    if (list.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No Active Job Cards found yet (Generate Form 4A first).</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(w => {
+      const countBadge = `<span class="tag-pill">Form 4A: ${w.formCount}x</span>`;
+      return renderWorkerCardHTML(w, adminFamilyMap, countBadge);
+    }).join('');
+  };
+
+  // Work List Management
   document.getElementById('workExcelInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -2095,7 +2280,6 @@
     }
   };
 
-  // Open Modal to Assign Work Code & Generate Form 4B from a Received Form 4A
   window.openAssignWorkModal = async (docId, caller = 'admin') => {
     await loadAllWorksFromDB();
     let record = cachedAdminForms.find(x => x.id === docId);
@@ -2466,6 +2650,7 @@
   window.openSupSubView = async (viewName) => {
     document.getElementById('supHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('supJobCardView').classList.toggle('hidden', viewName !== 'list');
+    document.getElementById('supActiveJCView').classList.toggle('hidden', viewName !== 'activejc');
     document.getElementById('supCreate4AView').classList.toggle('hidden', viewName !== 'create4a');
     document.getElementById('supMy4AView').classList.toggle('hidden', viewName !== 'my4a');
 
@@ -2473,6 +2658,8 @@
       supStatusFilter = 'all';
       document.getElementById('searchInput').value = '';
       refreshSupFilteredView();
+    } else if (viewName === 'activejc') {
+      await loadSupActiveJobCards();
     } else if (viewName === 'create4a') {
       await populateSupervisorWorkDropdown();
       const vName = vNameGlobalMap[activeVillageCode] || '';
@@ -2485,6 +2672,104 @@
       loadSupervisorSubmittedForms();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Supervisor Active Job Cards Loader
+  window.loadSupActiveJobCards = async () => {
+    const box = document.getElementById('supActiveJCResults');
+    box.innerHTML = '<div class="card">Loading active job cards...</div>';
+    document.getElementById('activeJCCartCount').textContent = selectedWorkers4A.length;
+
+    const vDisplayName = vNameGlobalMap[activeVillageCode] || activeVillageCode;
+    document.getElementById('supActiveJCVillageLbl').textContent = 'Village: ' + vDisplayName;
+
+    const snap = await db.collection('form_4a_submissions')
+      .where('village_code', '==', activeVillageCode)
+      .get();
+
+    const workerLookup = {};
+    currentVillageWorkers.forEach(w => {
+      workerLookup[`${w.jc}__${w.appNo}`] = w;
+    });
+
+    const activeMap = {};
+    snap.forEach(doc => {
+      const sub = doc.data();
+      (sub.workers || []).forEach(w => {
+        const key = `${w.jc}__${w.appNo}`;
+        if (!activeMap[key]) {
+          const fullInfo = workerLookup[key] || w;
+          activeMap[key] = {
+            ...fullInfo,
+            jc: w.jc,
+            appNo: w.appNo,
+            name: fullInfo.name || w.name,
+            formCount: 1,
+            lastTs: sub.created_ts || 0
+          };
+        } else {
+          activeMap[key].formCount += 1;
+          if ((sub.created_ts || 0) > activeMap[key].lastTs) {
+            activeMap[key].lastTs = sub.created_ts || 0;
+          }
+        }
+      });
+    });
+
+    supActiveJobCardsList = Object.values(activeMap).sort((a, b) => b.lastTs - a.lastTs);
+    renderSupActiveJCList();
+  };
+
+  window.renderSupActiveJCList = () => {
+    document.getElementById('activeJCCartCount').textContent = selectedWorkers4A.length;
+    const q = (document.getElementById('supActiveJCSearch')?.value || '').trim().toLowerCase();
+    const list = !q ? supActiveJobCardsList : supActiveJobCardsList.filter(w => {
+      const jcFull = (w.jc || '').toLowerCase();
+      const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+      const pName = (w.name || '').toLowerCase();
+      const aName = (w.aadhaarName || '').toLowerCase();
+      return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || pName.includes(q) || aName.includes(q);
+    });
+
+    document.getElementById('supActiveJCCountLbl').textContent = `${list.length} active worker(s)`;
+    const box = document.getElementById('supActiveJCResults');
+    if (list.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No Active Job Cards in this village yet. Generate a Form 4A first, and those workers will appear here automatically.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(w => {
+      const f = getWorkerStatusFlags(w);
+      const key = `${w.jc}__${w.appNo}`;
+      const isAdded = selectedWorkers4A.some(s => `${s.jc}__${s.appNo}` === key);
+      const countBadge = `<span class="tag-pill">Used: ${w.formCount}x</span>`;
+
+      let actionBtn = '';
+      if (!f.allOk) {
+        actionBtn = `<span class="badge badge-no">Not Eligible</span>`;
+      } else if (isAdded) {
+        actionBtn = `<button class="btn btn-sm btn-outline" disabled>✓ Added</button>`;
+      } else {
+        actionBtn = `<button class="btn btn-sm" onclick="addActiveWorkerToForm4A('${w.jc}', '${w.appNo}')">+ Add to Form 4A</button>`;
+      }
+
+      return renderWorkerCardHTML(w, familyMap, actionBtn, countBadge);
+    }).join('');
+  };
+
+  window.addActiveWorkerToForm4A = (jc, appNo) => {
+    const existing = currentVillageWorkers.find(w => w.jc === jc && String(w.appNo) === String(appNo))
+      || supActiveJobCardsList.find(w => w.jc === jc && String(w.appNo) === String(appNo));
+    if (!existing) return;
+    if (selectedWorkers4A.some(s => s.jc === jc && String(s.appNo) === String(appNo))) return;
+
+    selectedWorkers4A.push({
+      jc: existing.jc,
+      appNo: existing.appNo,
+      name: existing.name
+    });
+    showToast(`${existing.name} added to Form 4A list!`);
+    renderSupActiveJCList();
   };
 
   async function populateSupervisorWorkDropdown() {
@@ -2751,7 +3036,7 @@
 
     const box = document.getElementById('f4aSelectedList');
     if (total === 0) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below (Auto-splits every 10 workers per page).</span>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">Search & add workers by Job Card No below or from Active Job Cards (Auto-splits every 10 workers per page).</span>';
       return;
     }
 
@@ -2827,7 +3112,7 @@
       };
 
       await db.collection('form_4a_submissions').add(payload);
-      showToast(workCode ? 'Form 4A & Form 4B Generated!' : 'Form 4A Generated! (Form 4B will generate once Work Code is added)');
+      showToast(workCode ? 'Form 4A & Form 4B Generated!' : 'Form 4A Generated! (Workers added to Active Job Cards)');
       
       openFormPrintModal(payload, '4a', activeFormTemplate);
       
@@ -2907,7 +3192,6 @@
     activeModalRecord = data;
     activeModalType = formType;
 
-    // Show Form 4B switch button only if Work Code is attached
     const has4B = !!(data.work_code && data.work_code.trim());
     document.getElementById('btnSwitchTo4B').classList.toggle('hidden', !has4B);
 
@@ -2952,7 +3236,7 @@
     return (str || '').replace(/\n/g, '<br>');
   }
 
-  // ================= RENDER NEW FORM 4A (10 ROWS + PASSBOOK COL) =================
+  // ================= RENDER NEW FORM 4A (BALANCED FULL A4, NO AWKWARD WHITE GAP) =================
   function renderForm4APrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
@@ -2983,7 +3267,7 @@
           <tr>
             <td style="text-align:center; width:55px;">${toBengaliDigits(i + 1)}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="font-family:monospace; font-size:13px; width:215px;">${w ? w.jc : ''}</td>
             <td style="width:105px;"></td>
             <td style="width:150px;"></td>
           </tr>
@@ -3014,9 +3298,9 @@
               <div class="a4-to-box">${nl2br(tpl.rightTo)}</div>
             </div>
 
-            <div style="margin:6px 0; font-weight:700;">${tpl.subject}</div>
+            <div style="margin:8px 0 6px; font-weight:700;">${tpl.subject}</div>
 
-            <p style="margin:4px 0 6px; text-align:justify;">${tpl.bodyText}</p>
+            <p style="margin:4px 0 8px; text-align:justify;">${tpl.bodyText}</p>
           </div>
 
           <table class="a4-table">
@@ -3034,8 +3318,8 @@
             </tbody>
           </table>
 
-          <div>
-            <p style="margin:6px 0;">
+          <div class="a4-bottom-block">
+            <p style="margin:6px 0 10px;">
               আমরা সকলেই আগামী ${fromStr} তারিখ হতে ${toStr} তারিখ পর্যন্ত (মোট ${daysStr} দিন) কাজে করতে প্রস্তুত।
             </p>
 
@@ -3044,7 +3328,7 @@
                 তারিখ: ${appDateStr}<br><br>
                 স্থান: <strong>${data.place || '____________________'}</strong>
               </div>
-              <div style="text-align:center; padding-top:18px;">
+              <div style="text-align:center; padding-top:22px;">
                 ___________________________________<br>
                 ${tpl.repSignLabel}
               </div>
@@ -3053,7 +3337,7 @@
             <div class="a4-cutline"></div>
 
             <div class="a4-receipt-title">${tpl.receiptTitle}</div>
-            <p style="margin:4px 0 20px;">
+            <p style="margin:6px 0 24px;">
               উপরোক্ত <strong>${countStr}</strong> জন আবেদনকারীর যৌথ কাজের আবেদনপত্রটি (Form 4A) আজ ${receiptDateStr} তারিখে গ্রাম পঞ্চায়েত কার্যালয়ে গ্রহণ করা হলো।
             </p>
 
@@ -3067,7 +3351,7 @@
     }).join('');
   }
 
-  // ================= RENDER NEW FORM 4B (ONLY WHEN WORK CODE IS ASSIGNED) =================
+  // ================= RENDER NEW FORM 4B (BALANCED FULL A4, NO AWKWARD WHITE GAP) =================
   function renderForm4BPrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
@@ -3097,7 +3381,7 @@
           <tr>
             <td style="text-align:center; width:60px;">${i + 1}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="font-family:monospace; font-size:13px; width:215px;">${w ? w.jc : ''}</td>
             <td style="text-align:center; width:115px;">${w ? fromDateStr : ''}</td>
             <td style="text-align:center; width:115px;">${w ? toDateStr : ''}</td>
           </tr>
@@ -3123,7 +3407,7 @@
               ${rightLogoHtml}
             </div>
 
-            <div style="display:flex; justify-content:space-between; margin:10px 0 6px; font-weight:600;">
+            <div style="display:flex; justify-content:space-between; margin:10px 0 8px; font-weight:600;">
               <div>মেমো নংঃ ${memoStr}</div>
               <div>তারিখঃ ${appDateStr}</div>
             </div>
@@ -3150,19 +3434,19 @@
             </tbody>
           </table>
 
-          <div>
-            <div style="margin-top:8px; line-height:1.55;">
+          <div class="a4-bottom-block">
+            <div style="margin-top:6px; line-height:1.6;">
               <div style="font-weight:700; text-decoration:underline; margin-bottom:2px;">কাজের সাধারণ বিবরণ:</div>
               <div>কাজের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
               <div>কাজের কোডঃ <strong style="font-family:monospace;">${data.work_code || '____________________________________________________'}</strong></div>
               <div>কাজের স্থান ও সময়ঃ <strong>${placeAndTime || '____________________________________________________'}</strong></div>
             </div>
 
-            <p style="margin:8px 0; font-size:12.5px; text-align:justify;">
+            <p style="margin:10px 0; font-size:13px; text-align:justify;">
               <strong>${tpl.f4bNote}</strong>
             </p>
 
-            <div style="text-align:right; margin-top:24px; font-weight:600;">
+            <div style="text-align:right; margin-top:26px; font-weight:600;">
               ___________________________________<br>
               ${tpl.f4bSignLabel}
             </div>
@@ -3173,10 +3457,10 @@
               <div>মেমো নংঃ ${memoStr}</div>
               <div>তারিখঃ ${appDateStr}</div>
             </div>
-            <div style="line-height:1.55; margin-top:4px;">
+            <div style="line-height:1.6; margin-top:4px;">
               <div>আবেদনকারীর নামঃ <strong>${firstApplicantName}</strong> ${chunkWorkers.length > 1 ? `ও অন্যান্য (${toBengaliDigits(chunkWorkers.length)} জন)` : ''}</div>
               <div>প্রকল্পের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
-              <div style="margin-top:6px; font-weight:700;">প্রতিলিপি</div>
+              <div style="margin-top:8px; font-weight:700;">প্রতিলিপি</div>
             </div>
           </div>
         </div>
