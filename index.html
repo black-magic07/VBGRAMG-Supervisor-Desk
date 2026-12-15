@@ -151,6 +151,7 @@
       line-height: 1.35;
     }
 
+    /* Dashboard Menu Grid (Used in both Admin & Supervisor Home) */
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -163,7 +164,7 @@
       border: 1px solid var(--border);
       border-left: 6px solid var(--primary);
       border-radius: 12px;
-      padding: 20px 18px;
+      padding: 18px 16px;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
       transition: transform 0.15s;
@@ -171,8 +172,11 @@
     .menu-tile:active { transform: scale(0.98); }
     .menu-tile.blue { border-left-color: var(--accent); }
     .menu-tile.amber { border-left-color: #d97706; }
-    .menu-tile h3 { margin: 0 0 6px; font-size: 18px; color: #111827; }
-    .menu-tile p { margin: 0; font-size: 13px; color: var(--muted); }
+    .menu-tile.purple { border-left-color: #7c3aed; }
+    .menu-tile.teal { border-left-color: #0d9488; }
+    .menu-tile.rose { border-left-color: #e11d48; }
+    .menu-tile h3 { margin: 0 0 6px; font-size: 17px; color: #111827; }
+    .menu-tile p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 
     .back-bar {
       display: flex;
@@ -180,6 +184,7 @@
       align-items: center;
       margin-bottom: 12px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .village-checkbox-box {
@@ -219,7 +224,7 @@
     }
     .role-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
     .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -568,206 +573,285 @@
     <p id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px;"></p>
   </div>
 
-  <!-- ADMIN VIEW -->
+  <!-- ================= ADMIN VIEW (SEPARATE MODULAR OPTIONS) ================= -->
   <div id="viewAdmin" class="hidden">
-    
-    <!-- 1. Master Control Switch -->
-    <div class="card">
-      <h2>1. Supervisor List Control</h2>
-      <div class="switch-row">
-        <div>
-          <strong style="font-size:15px;">Supervisor App Access</strong>
-          <div style="font-size:12px; color:var(--muted);">Turn ON to allow supervisors to view list & submit Form 4A</div>
+
+    <!-- ADMIN HOME MENU (Default Tile Screen) -->
+    <div id="adminHomeMenu">
+      <div class="card" style="padding:14px 18px;">
+        <div class="switch-row">
+          <div>
+            <strong style="font-size:15px; color:var(--primary);">Supervisor App Access</strong>
+            <div style="font-size:12px; color:var(--muted);">Turn ON so supervisors can view list & create Form 4A</div>
+            <div id="lastUpdatedInfo" style="font-size:11.5px; color:var(--accent); margin-top:3px; font-weight:600;"></div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleAppActive" />
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleAppActive" />
-          <span class="slider"></span>
-        </label>
       </div>
-      <div id="lastUpdatedInfo" style="font-size:12px; color:var(--primary); margin-top:6px; font-weight:600;"></div>
+
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="openAdminSubView('jobcards')">
+          <h3>📋 Job Card List & Details</h3>
+          <p>View all villages' Job Card holders, ABPS / eKyc status, and family members</p>
+        </div>
+        <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
+          <h3>📥 Received Form 4A</h3>
+          <p>View submitted Form 4A applications, download PDF, export Excel, or delete</p>
+        </div>
+        <div class="menu-tile purple" onclick="openAdminSubView('template4a')">
+          <h3>🎨 Form 4A Format & Logos</h3>
+          <p>Add Left/Right logos & customize Form 4A headings, addresses, and text</p>
+        </div>
+        <div class="menu-tile teal" onclick="openAdminSubView('upload')">
+          <h3>📤 Upload Weekly Excel</h3>
+          <p>Sync portal Aadhaar/ABPS status Excel file (.xls / .xlsx) to update all villages</p>
+        </div>
+        <div class="menu-tile amber" onclick="openAdminSubView('villages')">
+          <h3>🏘️ Village Code & Names</h3>
+          <p>Map Village Codes (prefix) with readable Gram / Sansad names</p>
+        </div>
+        <div class="menu-tile rose" onclick="openAdminSubView('users')">
+          <h3>👥 Users & Tagging</h3>
+          <p>Create Supervisor or Admin IDs, assign villages, edit or remove users</p>
+        </div>
+      </div>
     </div>
 
-    <!-- 2. Received Form 4A Applications -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h2 style="border:none; margin:0; padding:0;">2. Received Form 4A Applications</h2>
+    <!-- ADMIN SUB-VIEW 1: JOB CARD LIST & DETAILS -->
+    <div id="adminJobCardsView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+        <span style="font-size:12px; font-weight:700; color:var(--primary);">Admin Job Card Explorer</span>
+      </div>
+
+      <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+        <label style="margin-bottom:4px;">Select Village / Sansad</label>
+        <select id="adminVillageDropdown" style="margin-bottom:0; font-weight:600; border-color:var(--primary);"></select>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="adminSearchInput" class="search-input" placeholder="Search Job Card No (e.g. 104) or Aadhaar / Portal Name..." />
+        <div class="stats-bar">
+          <span id="adminVillageLabel">Village: Loading...</span>
+          <span id="adminSearchCountLabel">Showing 0 workers</span>
+        </div>
+      </div>
+
+      <div id="adminWorkerResults"></div>
+
+      <div id="adminPaginationBar" class="pagination-bar hidden">
+        <button class="btn btn-blue btn-sm" id="adminBtnPrevPage" onclick="changeAdminPage(-1)">« Prev</button>
+        <span class="page-info" id="adminPageIndicator">Page 1 of 1</span>
+        <button class="btn btn-blue btn-sm" id="adminBtnNextPage" onclick="changeAdminPage(1)">Next »</button>
+      </div>
+    </div>
+
+    <!-- ADMIN SUB-VIEW 2: RECEIVED FORM 4A APPLICATIONS -->
+    <div id="adminReceived4AView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-sm btn-outline" onclick="loadAdminForm4AList()">Refresh</button>
           <button class="btn btn-sm btn-blue" onclick="exportAllForm4AToExcel()">Export All to Excel</button>
         </div>
       </div>
-      <div id="adminForm4AList" style="overflow-x:auto;">
-        <span style="font-size:13px; color:var(--muted);">Loading submitted Form 4A list...</span>
+
+      <div class="card">
+        <h2>Received Form 4A Applications</h2>
+        <div id="adminForm4AList" style="overflow-x:auto;">
+          <span style="font-size:13px; color:var(--muted);">Loading submitted Form 4A list...</span>
+        </div>
       </div>
     </div>
 
-    <!-- 3. Form 4A Template & Logo Customizer -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h2 style="border:none; margin:0; padding:0;">3. Form 4A Format & Logo Settings</h2>
-        <button class="btn btn-sm btn-outline" onclick="previewCurrentFormTemplate()">👁️ Preview Layout</button>
+    <!-- ADMIN SUB-VIEW 3: FORM 4A FORMAT & LOGO SETTINGS -->
+    <div id="adminTemplate4AView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+        <button class="btn btn-sm btn-blue" onclick="previewCurrentFormTemplate()">👁️ Preview Full A4 Layout</button>
       </div>
 
-      <!-- Visual Placement Guide showing exactly where Left & Right Logos appear -->
-      <div class="logo-placement-guide">
-        <div class="guide-title">Live Header & Logo Placement Map (Top of Form 4A)</div>
-        <div class="guide-header-mockup">
-          <div class="guide-logo-slot" id="guideLeftLogoSlot">Left Logo<br>(Optional)</div>
-          <div class="guide-center-text">
-            <strong id="guideTitlePreview" style="font-size:14px;">ফর্ম ৪এ (Form 4A)</strong><br>
-            <strong id="guideSubTitlePreview">VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</strong><br>
-            <span id="guideDescPreview" style="font-size:11px;">[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</span>
-          </div>
-          <div class="guide-logo-slot" id="guideRightLogoSlot">Right Logo<br>(Optional)</div>
-        </div>
-      </div>
+      <div class="card">
+        <h2>Form 4A Format & Logo Settings</h2>
 
-      <div class="grid-2">
-        <div>
-          <label>Upload Left Logo (e.g. WB Govt / Biswa Bangla)</label>
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
-            <input type="file" id="inputLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'left')" />
-            <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('left')">Remove</button>
+        <div class="logo-placement-guide">
+          <div class="guide-title">Live Header & Logo Placement Map (Top of Form 4A)</div>
+          <div class="guide-header-mockup">
+            <div class="guide-logo-slot" id="guideLeftLogoSlot">Left Logo<br>(Optional)</div>
+            <div class="guide-center-text">
+              <strong id="guideTitlePreview" style="font-size:14px;">ফর্ম ৪এ (Form 4A)</strong><br>
+              <strong id="guideSubTitlePreview">VB-G RAM G প্রকল্প (পশ্চিমবঙ্গ সরকার)</strong><br>
+              <span id="guideDescPreview" style="font-size:11px;">[অদক্ষ কায়িক শ্রমের কাজের জন্য যৌথ আবেদনপত্র]</span>
+            </div>
+            <div class="guide-logo-slot" id="guideRightLogoSlot">Right Logo<br>(Optional)</div>
           </div>
         </div>
-        <div>
-          <label>Upload Right Logo (e.g. Scheme / GP Logo)</label>
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
-            <input type="file" id="inputRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'right')" />
-            <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('right')">Remove</button>
+
+        <div class="grid-2">
+          <div>
+            <label>Upload Left Logo (e.g. WB Govt / Biswa Bangla)</label>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+              <input type="file" id="inputLeftLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'left')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('left')">Remove</button>
+            </div>
+          </div>
+          <div>
+            <label>Upload Right Logo (e.g. Scheme / GP Logo)</label>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px;">
+              <input type="file" id="inputRightLogo" accept="image/*" style="margin-bottom:0; font-size:12px;" onchange="handleLogoUpload(this, 'right')" />
+              <button class="btn btn-danger btn-sm" type="button" onclick="removeLogo('right')">Remove</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="grid-3">
-        <div>
-          <label>Form Main Title</label>
-          <input type="text" id="tplTitle" oninput="syncGuideText()" />
+        <div class="grid-3">
+          <div>
+            <label>Form Main Title</label>
+            <input type="text" id="tplTitle" oninput="syncGuideText()" />
+          </div>
+          <div>
+            <label>Scheme / Govt Title</label>
+            <input type="text" id="tplSubTitle" oninput="syncGuideText()" />
+          </div>
+          <div>
+            <label>Form Sub-Heading</label>
+            <input type="text" id="tplFormDesc" oninput="syncGuideText()" />
+          </div>
         </div>
-        <div>
-          <label>Scheme / Govt Title</label>
-          <input type="text" id="tplSubTitle" oninput="syncGuideText()" />
-        </div>
-        <div>
-          <label>Form Sub-Heading</label>
-          <input type="text" id="tplFormDesc" oninput="syncGuideText()" />
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div>
-          <label>Left Recipient Address (BDO / PO)</label>
-          <textarea id="tplLeftTo" rows="3"></textarea>
+        <div class="grid-2">
+          <div>
+            <label>Left Recipient Address (BDO / PO)</label>
+            <textarea id="tplLeftTo" rows="3"></textarea>
+          </div>
+          <div>
+            <label>Right Recipient Address (Pradhan / GP)</label>
+            <textarea id="tplRightTo" rows="3"></textarea>
+          </div>
         </div>
-        <div>
-          <label>Right Recipient Address (Pradhan / GP)</label>
-          <textarea id="tplRightTo" rows="3"></textarea>
-        </div>
-      </div>
 
-      <label>Subject Line (বিষয়)</label>
-      <input type="text" id="tplSubject" />
+        <label>Subject Line (বিষয়)</label>
+        <input type="text" id="tplSubject" />
 
-      <label>Application Body Paragraph</label>
-      <textarea id="tplBodyText" rows="3"></textarea>
+        <label>Application Body Paragraph</label>
+        <textarea id="tplBodyText" rows="3"></textarea>
 
-      <div class="grid-2">
-        <div>
-          <label>Applicant Representative Sign Label</label>
-          <input type="text" id="tplRepSignLabel" />
+        <div class="grid-2">
+          <div>
+            <label>Applicant Representative Sign Label</label>
+            <input type="text" id="tplRepSignLabel" />
+          </div>
+          <div>
+            <label>Office Receipt Heading</label>
+            <input type="text" id="tplReceiptTitle" />
+          </div>
         </div>
-        <div>
-          <label>Office Receipt Heading</label>
-          <input type="text" id="tplReceiptTitle" />
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div>
-          <label>Receipt Receiver Name Label</label>
-          <input type="text" id="tplRecNameLabel" />
+        <div class="grid-2">
+          <div>
+            <label>Receipt Receiver Name Label</label>
+            <input type="text" id="tplRecNameLabel" />
+          </div>
+          <div>
+            <label>Receipt Receiver Sign & Seal Label</label>
+            <input type="text" id="tplRecSignLabel" />
+          </div>
         </div>
-        <div>
-          <label>Receipt Receiver Sign & Seal Label</label>
-          <input type="text" id="tplRecSignLabel" />
-        </div>
-      </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplate()">💾 Save Form 4A Format & Logos</button>
-        <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset to Default</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplate()">💾 Save Form 4A Format & Logos</button>
+          <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset to Default</button>
+        </div>
       </div>
     </div>
 
-    <!-- 4. Upload Portal Excel -->
-    <div class="card">
-      <h2>4. Weekly Job Card List Upload (.xls / .xlsx)</h2>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Upload portal Aadhaar/ABPS Status report directly. The system will automatically detect Village Codes from Job Card Numbers.
-      </p>
-      <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" style="margin-bottom:12px;" />
-      <div id="uploadPreview" class="hidden" style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;"></div>
-      <button class="btn btn-blue" id="btnUploadData" disabled>Sync & Publish to App</button>
+    <!-- ADMIN SUB-VIEW 4: UPLOAD WEEKLY EXCEL -->
+    <div id="adminUploadView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+      </div>
+      <div class="card">
+        <h2>Weekly Job Card List Upload (.xls / .xlsx)</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          Upload portal Aadhaar/ABPS Status report directly. The system will automatically detect Village Codes from Job Card Numbers.
+        </p>
+        <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" style="margin-bottom:12px;" />
+        <div id="uploadPreview" class="hidden" style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;"></div>
+        <button class="btn btn-blue" id="btnUploadData" disabled>Sync & Publish to App</button>
+      </div>
     </div>
 
-    <!-- 5. Village Code Names Mapping -->
-    <div class="card">
-      <h2>5. Village Code & Name Mapping</h2>
-      <div class="grid-2">
-        <div>
-          <label>Village Code (Prefix)</label>
-          <input type="text" id="mapCode" placeholder="e.g. WB-16-007-011-001" />
-        </div>
-        <div>
-          <label>Village Name</label>
-          <input type="text" id="mapName" placeholder="e.g. South Baoli" />
-        </div>
+    <!-- ADMIN SUB-VIEW 5: VILLAGE CODE & NAME MAPPING -->
+    <div id="adminVillagesView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
       </div>
-      <button class="btn" id="btnSaveVillage">Save Village Name</button>
-      <div id="villageListDisplay" style="margin-top:12px;"></div>
+      <div class="card">
+        <h2>Village Code & Name Mapping</h2>
+        <div class="grid-2">
+          <div>
+            <label>Village Code (Prefix)</label>
+            <input type="text" id="mapCode" placeholder="e.g. WB-16-007-011-001" />
+          </div>
+          <div>
+            <label>Village Name</label>
+            <input type="text" id="mapName" placeholder="e.g. South Bawali" />
+          </div>
+        </div>
+        <button class="btn" id="btnSaveVillage">Save Village Name</button>
+        <div id="villageListDisplay" style="margin-top:14px;"></div>
+      </div>
     </div>
 
-    <!-- 6. Direct User Creation & Role Management -->
-    <div class="card">
-      <h2>6. Create User & Assign Role / Village(s)</h2>
-      <div class="grid-2">
-        <div>
-          <label>Full Name</label>
-          <input type="text" id="userFullName" placeholder="e.g. Rahul Das" />
-        </div>
-        <div>
-          <label>Select User Role</label>
-          <select id="userRoleSelect" onchange="toggleVillageSelectorOnRole()">
-            <option value="supervisor">Supervisor (Field User)</option>
-            <option value="admin">Admin (Full Control)</option>
-          </select>
-        </div>
+    <!-- ADMIN SUB-VIEW 6: USER CREATION & TAGGING -->
+    <div id="adminUsersView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
       </div>
-      <div class="grid-2">
-        <div>
-          <label>Login Email ID</label>
-          <input type="email" id="userEmail" placeholder="e.g. rahul@vbgramg.com" />
+      <div class="card">
+        <h2>Create User & Assign Role / Village(s)</h2>
+        <div class="grid-2">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="userFullName" placeholder="e.g. Rahul Das" />
+          </div>
+          <div>
+            <label>Select User Role</label>
+            <select id="userRoleSelect" onchange="toggleVillageSelectorOnRole()">
+              <option value="supervisor">Supervisor (Field User)</option>
+              <option value="admin">Admin (Full Control)</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>Password (Min 6 characters)</label>
-          <input type="text" id="userPassword" placeholder="Set password (leave blank if editing)" />
+        <div class="grid-2">
+          <div>
+            <label>Login Email ID</label>
+            <input type="email" id="userEmail" placeholder="e.g. rahul@vbgramg.com" />
+          </div>
+          <div>
+            <label>Password (Min 6 characters)</label>
+            <input type="text" id="userPassword" placeholder="Set password (leave blank if editing)" />
+          </div>
         </div>
-      </div>
 
-      <div id="villageSelectionSection">
-        <label>Assign Village(s) to this Supervisor</label>
-        <div id="supVillageCheckboxes" class="village-checkbox-box">
-          <span style="font-size:13px; color:var(--muted);">No villages available yet.</span>
+        <div id="villageSelectionSection">
+          <label>Assign Village(s) to this Supervisor</label>
+          <div id="supVillageCheckboxes" class="village-checkbox-box">
+            <span style="font-size:13px; color:var(--muted);">No villages available yet.</span>
+          </div>
         </div>
-      </div>
 
-      <button class="btn" id="btnCreateOrUpdateUser">Create / Save User</button>
-      <div id="userListDisplay" style="margin-top:16px; overflow-x:auto;"></div>
+        <button class="btn" id="btnCreateOrUpdateUser">Create / Save User</button>
+        <div id="userListDisplay" style="margin-top:16px; overflow-x:auto;"></div>
+      </div>
     </div>
 
   </div>
 
-  <!-- SUPERVISOR VIEW -->
+  <!-- ================= SUPERVISOR VIEW ================= -->
   <div id="viewSupervisor" class="hidden">
     <div id="supLockedBanner" class="locked-screen hidden">
       <h3 style="color:var(--danger); margin-top:0;">List Temporarily Locked by Admin</h3>
@@ -942,7 +1026,6 @@
   const MASTER_ADMIN = 'gpsbawali@gmail.com';
   const PAGE_SIZE = 50;
 
-  // Default Form 4A Template
   const DEFAULT_FORM_TEMPLATE = {
     leftLogo: '',
     rightLogo: '',
@@ -964,12 +1047,20 @@
   let selectedRole = localStorage.getItem('vb_role') || 'supervisor';
   let currentUserProfile = null;
   let parsedVillagesData = {};
+  let vNameGlobalMap = {};
+
+  // Supervisor State
   let currentVillageWorkers = [];
   let filteredWorkers = [];
   let currentPage = 1;
   let familyMap = {};
-  let vNameGlobalMap = {};
   let activeVillageCode = '';
+
+  // Admin Job Card Explorer State
+  let adminVillageWorkers = [];
+  let adminFilteredWorkers = [];
+  let adminCurrentPage = 1;
+  let adminFamilyMap = {};
 
   let selectedWorkers4A = [];
   let cachedAdminForms = [];
@@ -1079,7 +1170,28 @@
     }
   });
 
-  // ================= ADMIN FUNCTIONS =================
+  // ================= ADMIN NAVIGATION & FUNCTIONS =================
+  window.openAdminSubView = async (viewName) => {
+    document.getElementById('adminHomeMenu').classList.toggle('hidden', viewName !== 'home');
+    document.getElementById('adminJobCardsView').classList.toggle('hidden', viewName !== 'jobcards');
+    document.getElementById('adminReceived4AView').classList.toggle('hidden', viewName !== 'received4a');
+    document.getElementById('adminTemplate4AView').classList.toggle('hidden', viewName !== 'template4a');
+    document.getElementById('adminUploadView').classList.toggle('hidden', viewName !== 'upload');
+    document.getElementById('adminVillagesView').classList.toggle('hidden', viewName !== 'villages');
+    document.getElementById('adminUsersView').classList.toggle('hidden', viewName !== 'users');
+
+    if (viewName === 'jobcards') {
+      await initAdminJobCardExplorer();
+    } else if (viewName === 'received4a') {
+      await loadAdminForm4AList();
+    } else if (viewName === 'template4a') {
+      populateTemplateEditorFields();
+    } else if (viewName === 'villages' || viewName === 'users') {
+      await renderVillagesAndUsers();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   async function loadAdminPanel() {
     const ctrlSnap = await db.collection('app_settings').doc('control').get();
     if (ctrlSnap.exists) {
@@ -1089,9 +1201,154 @@
         document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + data.updated_at;
       }
     }
-    populateTemplateEditorFields();
     await renderVillagesAndUsers();
-    await loadAdminForm4AList();
+    openAdminSubView('home');
+  }
+
+  // Admin Job Card Explorer
+  async function initAdminJobCardExplorer() {
+    const vnSnap = await db.collection('village_names').get();
+    vNameGlobalMap = {};
+    const allVCodes = [];
+    vnSnap.forEach(d => {
+      vNameGlobalMap[d.data().code] = d.data().name;
+      allVCodes.push(d.data().code);
+    });
+
+    const dropdown = document.getElementById('adminVillageDropdown');
+    if (allVCodes.length === 0) {
+      dropdown.innerHTML = '<option value="">No village data uploaded yet</option>';
+      document.getElementById('adminWorkerResults').innerHTML = '<div class="card">Please upload weekly Job Card Excel first.</div>';
+      document.getElementById('adminPaginationBar').classList.add('hidden');
+      return;
+    }
+
+    const prevSelection = dropdown.value;
+    dropdown.innerHTML = allVCodes.map(c => {
+      const label = vNameGlobalMap[c] && vNameGlobalMap[c] !== c ? `${vNameGlobalMap[c]} (${c})` : c;
+      return `<option value="${c}">${label}</option>`;
+    }).join('');
+
+    if (prevSelection && allVCodes.includes(prevSelection)) {
+      dropdown.value = prevSelection;
+    }
+
+    dropdown.onchange = () => loadAdminSingleVillageWorkers(dropdown.value);
+    await loadAdminSingleVillageWorkers(dropdown.value);
+  }
+
+  async function loadAdminSingleVillageWorkers(vCode) {
+    if (!vCode) return;
+    const safeVId = vCode.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const vDisplayName = vNameGlobalMap[vCode] && vNameGlobalMap[vCode] !== vCode ? `${vNameGlobalMap[vCode]} (${vCode})` : vCode;
+    document.getElementById('adminVillageLabel').textContent = 'Village: ' + vDisplayName;
+    document.getElementById('adminSearchInput').value = '';
+
+    const vDataSnap = await db.collection('village_data').doc(safeVId).get();
+    if (!vDataSnap.exists) {
+      adminVillageWorkers = [];
+      adminFilteredWorkers = [];
+      renderAdminPaginatedWorkers();
+      return;
+    }
+
+    adminVillageWorkers = vDataSnap.data().workers || [];
+    adminFamilyMap = {};
+    adminVillageWorkers.forEach(w => {
+      if (!adminFamilyMap[w.jc]) adminFamilyMap[w.jc] = [];
+      adminFamilyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
+    });
+
+    adminFilteredWorkers = adminVillageWorkers;
+    adminCurrentPage = 1;
+    renderAdminPaginatedWorkers();
+  }
+
+  document.getElementById('adminSearchInput').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) {
+      adminFilteredWorkers = adminVillageWorkers;
+    } else {
+      adminFilteredWorkers = adminVillageWorkers.filter(w => {
+        const jcFull = (w.jc || '').toLowerCase();
+        const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+        const pName = (w.name || '').toLowerCase();
+        const aName = (w.aadhaarName || '').toLowerCase();
+        return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
+      });
+    }
+    adminCurrentPage = 1;
+    renderAdminPaginatedWorkers();
+  });
+
+  window.changeAdminPage = (delta) => {
+    const totalPages = Math.ceil(adminFilteredWorkers.length / PAGE_SIZE) || 1;
+    const nextPage = adminCurrentPage + delta;
+    if (nextPage < 1 || nextPage > totalPages) return;
+    adminCurrentPage = nextPage;
+    renderAdminPaginatedWorkers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  function renderAdminPaginatedWorkers() {
+    const container = document.getElementById('adminWorkerResults');
+    const countLabel = document.getElementById('adminSearchCountLabel');
+    const paginationBar = document.getElementById('adminPaginationBar');
+    const pageIndicator = document.getElementById('adminPageIndicator');
+    const btnPrev = document.getElementById('adminBtnPrevPage');
+    const btnNext = document.getElementById('adminBtnNextPage');
+
+    const total = adminFilteredWorkers.length;
+
+    if (total === 0) {
+      countLabel.textContent = '0 workers found';
+      paginationBar.classList.add('hidden');
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching Job Card or Name found.</div>';
+      return;
+    }
+
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    if (adminCurrentPage > totalPages) adminCurrentPage = totalPages;
+
+    const startIdx = (adminCurrentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+    const pageSlice = adminFilteredWorkers.slice(startIdx, endIdx);
+
+    countLabel.textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} workers`;
+
+    if (totalPages > 1) {
+      paginationBar.classList.remove('hidden');
+      pageIndicator.textContent = `Page ${adminCurrentPage} of ${totalPages}`;
+      btnPrev.disabled = (adminCurrentPage === 1);
+      btnNext.disabled = (adminCurrentPage === totalPages);
+    } else {
+      paginationBar.classList.add('hidden');
+    }
+
+    container.innerHTML = pageSlice.map(w => {
+      const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
+      const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
+      const isEligible = isAbpsOk && isEkycOk;
+
+      let statusHtml = isEligible
+        ? `<span class="badge badge-ok">✓ Eligible (ABPS & eKyc OK)</span>`
+        : `<span class="badge badge-no">✕ Not Eligible: ${[!isAbpsOk ? 'ABPS Pending' : '', !isEkycOk ? 'eKyc Pending' : ''].filter(Boolean).join(' & ')}</span>`;
+
+      const famMembers = (adminFamilyMap[w.jc] || []).join(' | ');
+
+      return `
+        <div class="worker-card ${isEligible ? '' : 'blocked'}">
+          <div class="wc-top">
+            <span class="wc-jc">${w.jc}</span>
+            <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
+          </div>
+          <div class="wc-name">${w.aadhaarName || w.name}</div>
+          <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
+          ${statusHtml}
+          <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
+        </div>
+      `;
+    }).join('');
   }
 
   // Template & Logo Editor Functions
@@ -1128,7 +1385,6 @@
       : 'Right Logo<br>(Optional)';
   }
 
-  // Resize & compress logo image cleanly so it stays small in Firestore
   window.handleLogoUpload = (input, side) => {
     const file = input.files[0];
     if (!file) return;
