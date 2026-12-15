@@ -98,6 +98,41 @@
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
     .btn-full { width: 100%; }
 
+    /* Status Report Summary Grid */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .report-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .rep-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .rep-box:hover { border-color: #9ca3af; }
+    .rep-box.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(13, 71, 161, 0.15);
+    }
+    .rep-box.ok-box { border-left: 4px solid var(--primary); }
+    .rep-box.ok-box.active { border-color: var(--primary); background: var(--primary-light); }
+    .rep-box.warn-box { border-left: 4px solid var(--danger); }
+    .rep-box.warn-box.active { border-color: var(--danger); background: var(--danger-light); }
+    .rep-num { font-size: 20px; font-weight: 800; line-height: 1.1; color: #111827; }
+    .rep-box.ok-box .rep-num { color: var(--primary); }
+    .rep-box.warn-box .rep-num { color: var(--danger); }
+    .rep-lbl { font-size: 11.5px; font-weight: 600; color: #4b5563; margin-top: 3px; }
+    .rep-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
     /* Visual Form Header Placement Guide Box */
     .logo-placement-guide {
       border: 2px dashed #93c5fd;
@@ -151,7 +186,7 @@
       line-height: 1.35;
     }
 
-    /* Dashboard Menu Grid (Used in both Admin & Supervisor Home) */
+    /* Dashboard Menu Grid */
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -294,13 +329,14 @@
     .wc-appno { font-size: 12px; font-weight: 700; background: #f3f4f6; padding: 3px 8px; border-radius: 5px; }
     .wc-name { font-size: 16px; font-weight: 700; margin: 8px 0 2px; color: #111827; }
     .wc-aadhaar { font-size: 13px; color: #4b5563; margin-bottom: 6px; }
+    .wc-badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .wc-family {
       font-size: 12px;
       background: #f9fafb;
       padding: 6px 8px;
       border-radius: 6px;
       color: #374151;
-      margin-top: 6px;
+      margin-top: 8px;
       border: 1px dashed #d1d5db;
     }
     .badge {
@@ -309,7 +345,6 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 12px;
-      margin-top: 6px;
     }
     .badge-ok { background: var(--primary-light); color: var(--primary); }
     .badge-no { background: var(--danger-light); color: var(--danger); }
@@ -482,7 +517,6 @@
       text-decoration: underline;
     }
 
-    /* ================= FULL-PAGE A4 PRINT SETUP ================= */
     @page {
       size: A4 portrait;
       margin: 8mm 10mm;
@@ -573,10 +607,10 @@
     <p id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px;"></p>
   </div>
 
-  <!-- ================= ADMIN VIEW (SEPARATE MODULAR OPTIONS) ================= -->
+  <!-- ================= ADMIN VIEW ================= -->
   <div id="viewAdmin" class="hidden">
 
-    <!-- ADMIN HOME MENU (Default Tile Screen) -->
+    <!-- ADMIN HOME MENU -->
     <div id="adminHomeMenu">
       <div class="card" style="padding:14px 18px;">
         <div class="switch-row">
@@ -594,8 +628,8 @@
 
       <div class="menu-grid">
         <div class="menu-tile" onclick="openAdminSubView('jobcards')">
-          <h3>📋 Job Card List & Details</h3>
-          <p>View all villages' Job Card holders, ABPS / eKyc status, and family members</p>
+          <h3>📋 Job Card List & Status Report</h3>
+          <p>View Aadhaar Seeded, Authentication, ABPS & eKyc summary report and filter pending workers</p>
         </div>
         <div class="menu-tile blue" onclick="openAdminSubView('received4a')">
           <h3>📥 Received Form 4A</h3>
@@ -620,22 +654,25 @@
       </div>
     </div>
 
-    <!-- ADMIN SUB-VIEW 1: JOB CARD LIST & DETAILS -->
+    <!-- ADMIN SUB-VIEW 1: JOB CARD LIST & STATUS REPORT -->
     <div id="adminJobCardsView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
-        <span style="font-size:12px; font-weight:700; color:var(--primary);">Admin Job Card Explorer</span>
+        <button class="btn btn-blue btn-sm" onclick="exportAdminFilteredWorkers()">📥 Export Filtered List (.xlsx)</button>
       </div>
 
-      <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+      <div class="card" style="padding:12px 16px; margin-bottom:12px;">
         <label style="margin-bottom:4px;">Select Village / Sansad</label>
         <select id="adminVillageDropdown" style="margin-bottom:0; font-weight:600; border-color:var(--primary);"></select>
       </div>
 
+      <!-- Status Summary Report Cards (Tap any card to filter) -->
+      <div id="adminReportSummary" class="report-grid"></div>
+
       <div class="search-box">
         <input type="text" id="adminSearchInput" class="search-input" placeholder="Search Job Card No (e.g. 104) or Aadhaar / Portal Name..." />
         <div class="stats-bar">
-          <span id="adminVillageLabel">Village: Loading...</span>
+          <span id="adminVillageLabel">Filter: All Workers</span>
           <span id="adminSearchCountLabel">Showing 0 workers</span>
         </div>
       </div>
@@ -776,7 +813,7 @@
       <div class="card">
         <h2>Weekly Job Card List Upload (.xls / .xlsx)</h2>
         <p style="font-size:13px; color:var(--muted); margin-top:0;">
-          Upload portal Aadhaar/ABPS Status report directly. The system will automatically detect Village Codes from Job Card Numbers.
+          Upload portal Aadhaar/ABPS Status report directly. Reads <b>Aadhaar Seeded</b>, <b>Authentication</b>, <b>ABPS</b>, and <b>eKyc</b> statuses automatically.
         </p>
         <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" style="margin-bottom:12px;" />
         <div id="uploadPreview" class="hidden" style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;"></div>
@@ -879,8 +916,8 @@
         <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px;" id="supHomeVillageTitle">Village: Loading...</div>
         <div class="menu-grid">
           <div class="menu-tile" onclick="openSupSubView('list')">
-            <h3>📋 Job Card List</h3>
-            <p>Search & check ABPS / eKyc status and family details of all Job Cards</p>
+            <h3>📋 Job Card List & Report</h3>
+            <p>View Aadhaar Seeded, Auth, ABPS & eKyc report and filter pending workers</p>
           </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
             <h3>📝 Create Form 4A</h3>
@@ -893,17 +930,20 @@
         </div>
       </div>
 
-      <!-- 2. JOB CARD LIST SUB-VIEW -->
+      <!-- 2. JOB CARD LIST & STATUS REPORT SUB-VIEW -->
       <div id="supJobCardView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
           <span style="font-size:12px; font-weight:700; color:var(--primary);" id="supVillageLabel"></span>
         </div>
 
+        <!-- Status Summary Report Cards (Tap any card to filter) -->
+        <div id="supReportSummary" class="report-grid"></div>
+
         <div class="search-box">
           <input type="text" id="searchInput" class="search-input" placeholder="Search Job Card No (e.g. 104) or Aadhaar / Portal Name..." />
           <div class="stats-bar">
-            <span>Job Card Directory</span>
+            <span id="supActiveFilterLabel">Filter: All Workers</span>
             <span id="searchCountLabel">Showing 0 workers</span>
           </div>
         </div>
@@ -1055,12 +1095,14 @@
   let currentPage = 1;
   let familyMap = {};
   let activeVillageCode = '';
+  let supStatusFilter = 'all';
 
   // Admin Job Card Explorer State
   let adminVillageWorkers = [];
   let adminFilteredWorkers = [];
   let adminCurrentPage = 1;
   let adminFamilyMap = {};
+  let adminStatusFilter = 'all';
 
   let selectedWorkers4A = [];
   let cachedAdminForms = [];
@@ -1083,6 +1125,118 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  // Helper to evaluate 4 statuses of a worker
+  function getWorkerStatusFlags(w) {
+    const isSeededOk = (w.seeded || '').toLowerCase() === 'yes';
+    const isAuthOk = (w.authDone || '').toLowerCase() === 'yes';
+    const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
+    const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
+    // If legacy data doesn't have seeded/authDone fields, fallback check on abps & ekyc
+    const hasExtended = (w.seeded !== undefined && w.seeded !== '') || (w.authDone !== undefined && w.authDone !== '');
+    const allOk = hasExtended
+      ? (isSeededOk && isAuthOk && isAbpsOk && isEkycOk)
+      : (isAbpsOk && isEkycOk);
+    return { isSeededOk, isAuthOk, isAbpsOk, isEkycOk, allOk, hasExtended };
+  }
+
+  function computeReportCounts(workers) {
+    let total = workers.length;
+    let allOk = 0;
+    let noSeeded = 0;
+    let noAuth = 0;
+    let noAbps = 0;
+    let noEkyc = 0;
+
+    workers.forEach(w => {
+      const f = getWorkerStatusFlags(w);
+      if (f.allOk) allOk++;
+      if (!f.isSeededOk) noSeeded++;
+      if (!f.isAuthOk) noAuth++;
+      if (!f.isAbpsOk) noAbps++;
+      if (!f.isEkycOk) noEkyc++;
+    });
+
+    return { total, allOk, noSeeded, noAuth, noAbps, noEkyc };
+  }
+
+  function renderReportGridHTML(workers, activeFilter, clickHandlerName) {
+    const c = computeReportCounts(workers);
+    const items = [
+      { key: 'all', num: c.total, lbl: 'Total Workers', sub: 'Tap to show all', cls: '' },
+      { key: 'allOk', num: c.allOk, lbl: 'All Status OK ✓', sub: 'Ready for work', cls: 'ok-box' },
+      { key: 'noSeeded', num: c.noSeeded, lbl: 'Aadhaar Seeded: No', sub: 'Seeding pending', cls: 'warn-box' },
+      { key: 'noAuth', num: c.noAuth, lbl: 'Auth Done: No', sub: 'Authentication pending', cls: 'warn-box' },
+      { key: 'noAbps', num: c.noAbps, lbl: 'ABPS Enabled: No', sub: 'NPCI / Bank link pending', cls: 'warn-box' },
+      { key: 'noEkyc', num: c.noEkyc, lbl: 'eKyc Done: No', sub: 'eKyc pending', cls: 'warn-box' }
+    ];
+
+    return items.map(it => `
+      <div class="rep-box ${it.cls} ${activeFilter === it.key ? 'active' : ''}" onclick="${clickHandlerName}('${it.key}')">
+        <div class="rep-num">${it.num}</div>
+        <div class="rep-lbl">${it.lbl}</div>
+        <div class="rep-sub">${it.sub}</div>
+      </div>
+    `).join('');
+  }
+
+  function applyCombinedFilter(workers, statusFilter, searchQuery) {
+    return workers.filter(w => {
+      const f = getWorkerStatusFlags(w);
+      if (statusFilter === 'allOk' && !f.allOk) return false;
+      if (statusFilter === 'noSeeded' && f.isSeededOk) return false;
+      if (statusFilter === 'noAuth' && f.isAuthOk) return false;
+      if (statusFilter === 'noAbps' && f.isAbpsOk) return false;
+      if (statusFilter === 'noEkyc' && f.isEkycOk) return false;
+
+      if (!searchQuery) return true;
+      const jcFull = (w.jc || '').toLowerCase();
+      const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
+      const pName = (w.name || '').toLowerCase();
+      const aName = (w.aadhaarName || '').toLowerCase();
+      return jcFull.includes(searchQuery) || jcSuffix === searchQuery || jcSuffix.startsWith(searchQuery) || aName.includes(searchQuery) || pName.includes(searchQuery);
+    });
+  }
+
+  function getFilterLabelText(key) {
+    const map = {
+      all: 'All Workers',
+      allOk: 'All Status OK ✓',
+      noSeeded: 'Aadhaar Seeded = No',
+      noAuth: 'Authentication Done = No',
+      noAbps: 'Enabled for ABPS = No',
+      noEkyc: 'eKyc Done = No'
+    };
+    return 'Filter: ' + (map[key] || 'All Workers');
+  }
+
+  function renderWorkerCardHTML(w, famMapObj) {
+    const f = getWorkerStatusFlags(w);
+    const famMembers = (famMapObj[w.jc] || []).join(' | ');
+
+    const seededBadge = `<span class="badge ${f.isSeededOk ? 'badge-ok' : 'badge-no'}">Seeded: ${w.seeded || 'N/A'}</span>`;
+    const authBadge = `<span class="badge ${f.isAuthOk ? 'badge-ok' : 'badge-no'}">Auth: ${w.authDone || 'N/A'}</span>`;
+    const abpsBadge = `<span class="badge ${f.isAbpsOk ? 'badge-ok' : 'badge-no'}">ABPS: ${w.abps || 'No'}</span>`;
+    const ekycBadge = `<span class="badge ${f.isEkycOk ? 'badge-ok' : 'badge-no'}">eKyc: ${w.ekyc || 'No'}</span>`;
+
+    return `
+      <div class="worker-card ${f.allOk ? '' : 'blocked'}">
+        <div class="wc-top">
+          <span class="wc-jc">${w.jc}</span>
+          <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
+        </div>
+        <div class="wc-name">${w.aadhaarName || w.name}</div>
+        <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
+        <div class="wc-badges-row">
+          ${seededBadge}
+          ${authBadge}
+          ${abpsBadge}
+          ${ekycBadge}
+        </div>
+        <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
+      </div>
+    `;
   }
 
   document.getElementById('btnLogin').addEventListener('click', async () => {
@@ -1205,7 +1359,7 @@
     openAdminSubView('home');
   }
 
-  // Admin Job Card Explorer
+  // Admin Job Card Explorer & Status Report
   async function initAdminJobCardExplorer() {
     const vnSnap = await db.collection('village_names').get();
     vNameGlobalMap = {};
@@ -1240,14 +1394,14 @@
   async function loadAdminSingleVillageWorkers(vCode) {
     if (!vCode) return;
     const safeVId = vCode.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const vDisplayName = vNameGlobalMap[vCode] && vNameGlobalMap[vCode] !== vCode ? `${vNameGlobalMap[vCode]} (${vCode})` : vCode;
-    document.getElementById('adminVillageLabel').textContent = 'Village: ' + vDisplayName;
     document.getElementById('adminSearchInput').value = '';
+    adminStatusFilter = 'all';
 
     const vDataSnap = await db.collection('village_data').doc(safeVId).get();
     if (!vDataSnap.exists) {
       adminVillageWorkers = [];
       adminFilteredWorkers = [];
+      document.getElementById('adminReportSummary').innerHTML = '';
       renderAdminPaginatedWorkers();
       return;
     }
@@ -1259,26 +1413,25 @@
       adminFamilyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
     });
 
-    adminFilteredWorkers = adminVillageWorkers;
+    refreshAdminFilteredView();
+  }
+
+  window.setAdminStatusFilter = (filterKey) => {
+    adminStatusFilter = filterKey;
+    refreshAdminFilteredView();
+  };
+
+  function refreshAdminFilteredView() {
+    const q = document.getElementById('adminSearchInput').value.trim().toLowerCase();
+    document.getElementById('adminReportSummary').innerHTML = renderReportGridHTML(adminVillageWorkers, adminStatusFilter, 'setAdminStatusFilter');
+    document.getElementById('adminVillageLabel').textContent = getFilterLabelText(adminStatusFilter);
+    adminFilteredWorkers = applyCombinedFilter(adminVillageWorkers, adminStatusFilter, q);
     adminCurrentPage = 1;
     renderAdminPaginatedWorkers();
   }
 
-  document.getElementById('adminSearchInput').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    if (!q) {
-      adminFilteredWorkers = adminVillageWorkers;
-    } else {
-      adminFilteredWorkers = adminVillageWorkers.filter(w => {
-        const jcFull = (w.jc || '').toLowerCase();
-        const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
-        const pName = (w.name || '').toLowerCase();
-        const aName = (w.aadhaarName || '').toLowerCase();
-        return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
-      });
-    }
-    adminCurrentPage = 1;
-    renderAdminPaginatedWorkers();
+  document.getElementById('adminSearchInput').addEventListener('input', () => {
+    refreshAdminFilteredView();
   });
 
   window.changeAdminPage = (delta) => {
@@ -1303,7 +1456,7 @@
     if (total === 0) {
       countLabel.textContent = '0 workers found';
       paginationBar.classList.add('hidden');
-      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching Job Card or Name found.</div>';
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching workers for this filter.</div>';
       return;
     }
 
@@ -1325,31 +1478,34 @@
       paginationBar.classList.add('hidden');
     }
 
-    container.innerHTML = pageSlice.map(w => {
-      const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
-      const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
-      const isEligible = isAbpsOk && isEkycOk;
-
-      let statusHtml = isEligible
-        ? `<span class="badge badge-ok">✓ Eligible (ABPS & eKyc OK)</span>`
-        : `<span class="badge badge-no">✕ Not Eligible: ${[!isAbpsOk ? 'ABPS Pending' : '', !isEkycOk ? 'eKyc Pending' : ''].filter(Boolean).join(' & ')}</span>`;
-
-      const famMembers = (adminFamilyMap[w.jc] || []).join(' | ');
-
-      return `
-        <div class="worker-card ${isEligible ? '' : 'blocked'}">
-          <div class="wc-top">
-            <span class="wc-jc">${w.jc}</span>
-            <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
-          </div>
-          <div class="wc-name">${w.aadhaarName || w.name}</div>
-          <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
-          ${statusHtml}
-          <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
-        </div>
-      `;
-    }).join('');
+    container.innerHTML = pageSlice.map(w => renderWorkerCardHTML(w, adminFamilyMap)).join('');
   }
+
+  window.exportAdminFilteredWorkers = () => {
+    if (adminFilteredWorkers.length === 0) {
+      showToast('No workers in current filter to export');
+      return;
+    }
+    const vCode = document.getElementById('adminVillageDropdown').value || 'Village';
+    const vName = vNameGlobalMap[vCode] || vCode;
+    const rows = adminFilteredWorkers.map((w, i) => ({
+      'Sl No': i + 1,
+      'Village': vName,
+      'Job Card No': w.jc,
+      'Applicant No': w.appNo,
+      'Applicant Name': w.name,
+      'Aadhaar Name': w.aadhaarName || w.name,
+      'Gender': w.gender,
+      'Aadhaar Seeded': w.seeded || 'N/A',
+      'Authentication Done': w.authDone || 'N/A',
+      'Enabled for ABPS': w.abps || 'No',
+      'eKyc Done': w.ekyc || 'No'
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Status_Report");
+    XLSX.writeFile(wb, `${vName}_${adminStatusFilter}_Report.xlsx`);
+  };
 
   // Template & Logo Editor Functions
   function populateTemplateEditorFields() {
@@ -1587,7 +1743,7 @@
       rows.forEach(r => {
         const getVal = (candidates) => {
           for (let k of Object.keys(r)) {
-            const cleanK = k.trim().toLowerCase();
+            const cleanK = k.trim().toLowerCase().replace(/\s+/g, ' ');
             if (candidates.includes(cleanK)) return String(r[k]).trim();
           }
           return '';
@@ -1603,6 +1759,8 @@
           name: getVal(['applicant name']),
           gender: getVal(['gender']),
           aadhaarName: getVal(['name as per aadhaar card', 'name as per aadhaar']),
+          seeded: getVal(['aadhaar seeded ?', 'aadhaar seeded']),
+          authDone: getVal(['authentication done ?', 'authentication done']),
           abps: getVal(['enabled for abps ?', 'enabled for abps']),
           ekyc: getVal(['ekyc done ?', 'ekyc done'])
         };
@@ -1807,9 +1965,9 @@
     document.getElementById('supMy4AView').classList.toggle('hidden', viewName !== 'my4a');
 
     if (viewName === 'list') {
-      filteredWorkers = currentVillageWorkers;
-      currentPage = 1;
-      renderPaginatedWorkers();
+      supStatusFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      refreshSupFilteredView();
     } else if (viewName === 'create4a') {
       const vName = vNameGlobalMap[activeVillageCode] || '';
       if (!document.getElementById('f4aPlace').value && vName !== activeVillageCode) {
@@ -1893,11 +2051,13 @@
     document.getElementById('supVillageLabel').textContent = vDisplayName;
     document.getElementById('f4aVillageLabel').textContent = vDisplayName;
     document.getElementById('searchInput').value = '';
+    supStatusFilter = 'all';
 
     const vDataSnap = await db.collection('village_data').doc(safeVId).get();
     if (!vDataSnap.exists) {
       currentVillageWorkers = [];
       filteredWorkers = [];
+      refreshSupFilteredView();
       return;
     }
 
@@ -1909,25 +2069,25 @@
       familyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
     });
 
-    filteredWorkers = currentVillageWorkers;
-    currentPage = 1;
+    refreshSupFilteredView();
   }
 
-  document.getElementById('searchInput').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    if (!q) {
-      filteredWorkers = currentVillageWorkers;
-    } else {
-      filteredWorkers = currentVillageWorkers.filter(w => {
-        const jcFull = (w.jc || '').toLowerCase();
-        const jcSuffix = jcFull.includes('/') ? jcFull.split('/')[1] : jcFull;
-        const pName = (w.name || '').toLowerCase();
-        const aName = (w.aadhaarName || '').toLowerCase();
-        return jcFull.includes(q) || jcSuffix === q || jcSuffix.startsWith(q) || aName.includes(q) || pName.includes(q);
-      });
-    }
+  window.setSupStatusFilter = (filterKey) => {
+    supStatusFilter = filterKey;
+    refreshSupFilteredView();
+  };
+
+  function refreshSupFilteredView() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    document.getElementById('supReportSummary').innerHTML = renderReportGridHTML(currentVillageWorkers, supStatusFilter, 'setSupStatusFilter');
+    document.getElementById('supActiveFilterLabel').textContent = getFilterLabelText(supStatusFilter);
+    filteredWorkers = applyCombinedFilter(currentVillageWorkers, supStatusFilter, q);
     currentPage = 1;
     renderPaginatedWorkers();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', () => {
+    refreshSupFilteredView();
   });
 
   window.changePage = (delta) => {
@@ -1952,7 +2112,7 @@
     if (total === 0) {
       countLabel.textContent = '0 workers found';
       paginationBar.classList.add('hidden');
-      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching Job Card or Name found.</div>';
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching workers for this filter.</div>';
       return;
     }
 
@@ -1974,30 +2134,7 @@
       paginationBar.classList.add('hidden');
     }
 
-    container.innerHTML = pageSlice.map(w => {
-      const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
-      const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
-      const isEligible = isAbpsOk && isEkycOk;
-
-      let statusHtml = isEligible
-        ? `<span class="badge badge-ok">✓ Eligible (ABPS & eKyc OK)</span>`
-        : `<span class="badge badge-no">✕ Not Eligible: ${[!isAbpsOk ? 'ABPS Pending' : '', !isEkycOk ? 'eKyc Pending' : ''].filter(Boolean).join(' & ')}</span>`;
-
-      const famMembers = (familyMap[w.jc] || []).join(' | ');
-
-      return `
-        <div class="worker-card ${isEligible ? '' : 'blocked'}">
-          <div class="wc-top">
-            <span class="wc-jc">${w.jc}</span>
-            <span class="wc-appno">App No: ${w.appNo} • ${w.gender}</span>
-          </div>
-          <div class="wc-name">${w.aadhaarName || w.name}</div>
-          <div class="wc-aadhaar">Portal Name: <strong>${w.name}</strong></div>
-          ${statusHtml}
-          <div class="wc-family"><strong>Family:</strong> ${famMembers}</div>
-        </div>
-      `;
-    }).join('');
+    container.innerHTML = pageSlice.map(w => renderWorkerCardHTML(w, familyMap)).join('');
   }
 
   // ================= FORM 4A BUILDER & MULTI-PAGE PDF GENERATOR =================
@@ -2025,15 +2162,13 @@
     }
 
     box.innerHTML = slice.map(w => {
-      const isAbpsOk = (w.abps || '').toLowerCase() === 'yes';
-      const isEkycOk = (w.ekyc || '').toLowerCase() === 'yes';
-      const isEligible = isAbpsOk && isEkycOk;
+      const f = getWorkerStatusFlags(w);
       const key = `${w.jc}__${w.appNo}`;
       const isAlreadyAdded = selectedWorkers4A.some(s => `${s.jc}__${s.appNo}` === key);
 
       let btnHtml = '';
-      if (!isEligible) {
-        btnHtml = `<span class="badge badge-no">Not Eligible (ABPS/eKyc)</span>`;
+      if (!f.allOk) {
+        btnHtml = `<span class="badge badge-no">Not Eligible</span>`;
       } else if (isAlreadyAdded) {
         btnHtml = `<button class="btn btn-sm btn-outline" disabled>✓ Added</button>`;
       } else {
