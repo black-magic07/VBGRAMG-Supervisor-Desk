@@ -427,6 +427,38 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
+    /* Searchable Work Picker */
+    .work-search-results {
+      max-height: 175px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .work-pick-item {
+      padding: 8px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .work-pick-item:last-child { border-bottom: none; }
+    .work-pick-item:hover, .work-pick-item.selected {
+      background: #dbeafe;
+    }
+    .work-pick-code {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--accent);
+    }
+    .work-pick-name {
+      font-size: 12.5px;
+      color: #1f2937;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
     /* ================= ASSIGN WORK MODAL FOR FORM 4B ================= */
     #assignWork4BModal {
       position: fixed;
@@ -1229,25 +1261,25 @@
             </div>
           </div>
 
-          <!-- Optional Work Code Selection -->
+          <!-- Optional Work Code Selection with Live Search -->
           <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:12px; margin-bottom:12px;">
             <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">
-              Optional: Select Work Code only if you also want to generate Form 4B right now (Admin can also generate Form 4B later from Admin Panel)
+              Optional: Search & select Work Code only if you also want to generate Form 4B right now (Admin can also generate Form 4B later)
             </div>
-            <div class="grid-3">
+            <div class="grid-2">
               <div>
-                <label>Work Code (Optional)</label>
-                <select id="f4aWorkCodeSelect" onchange="onSupervisorSelectWorkCode()" style="margin-bottom:4px;">
-                  <option value="">-- Skip (Generate Only Form 4A) --</option>
-                </select>
+                <label>Search Work (Type last digits of Work Code or Work Name)</label>
+                <input type="text" id="f4aWorkSearchInput" placeholder="e.g. 636090 or Paver Block..." oninput="renderSupervisorWorkSearchList()" style="margin-bottom:6px;" />
+                <div id="f4aWorkSearchList" class="work-search-results hidden"></div>
               </div>
               <div>
-                <label>Work Name (Auto-Filled)</label>
-                <input type="text" id="f4aWorkNameDisplay" readonly placeholder="Auto-fills on Work Code" style="background:#f3f4f6; margin-bottom:4px;" />
-              </div>
-              <div>
-                <label>Memo No (Form 4B - Optional)</label>
-                <input type="text" id="f4bMemoNo" placeholder="Optional" style="margin-bottom:4px;" />
+                <label>Selected Work Code & Name (Click Clear to skip 4B)</label>
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+                  <input type="text" id="f4aWorkCodeSelect" readonly placeholder="None (Only Form 4A)" style="background:#f3f4f6; font-family:monospace; font-weight:700; margin-bottom:0;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="clearSupervisorWorkSelection()">Clear</button>
+                </div>
+                <input type="text" id="f4aWorkNameDisplay" readonly placeholder="Auto-fills when a work is clicked" style="background:#f3f4f6; margin-bottom:6px; font-size:12.5px;" />
+                <input type="text" id="f4bMemoNo" placeholder="Memo No (Form 4B - Optional)" style="margin-bottom:0;" />
               </div>
             </div>
           </div>
@@ -1295,10 +1327,12 @@
     <h3 style="margin:0 0 8px; color:var(--accent);">Generate Form 4B (ফর্ম ৪-খ)</h3>
     <p id="assign4BApplicantSummary" style="font-size:12.5px; color:var(--muted); margin-top:0;"></p>
 
-    <label>Select Work Code (কাজের কোড) *</label>
-    <select id="modal4BWorkCodeSelect" onchange="onModal4BWorkSelect()" style="font-weight:700;">
-      <option value="">-- Select Work Code --</option>
-    </select>
+    <label>Search Work (Work Code-এর শেষ সংখ্যা বা কাজের নাম লিখুন) *</label>
+    <input type="text" id="modal4BWorkSearchInput" placeholder="e.g. 636090 বা Road বা Pond..." oninput="renderModal4BWorkList()" style="border-color:var(--accent); margin-bottom:6px;" />
+    <div id="modal4BWorkSearchResults" class="work-search-results"></div>
+
+    <label>Selected Work Code (কাজের কোড) *</label>
+    <input type="text" id="modal4BWorkCodeSelect" readonly placeholder="উপরের তালিকা থেকে একটি কাজে ক্লিক করুন" style="background:#eff6ff; font-family:monospace; font-weight:700; color:var(--accent);" />
 
     <label>Work Name (কাজের নাম - Auto-Filled)</label>
     <input type="text" id="modal4BWorkNameDisplay" readonly style="background:#f3f4f6; font-weight:600;" />
@@ -2360,6 +2394,9 @@
     }
   };
 
+  let modal4BAvailableWorks = [];
+  let supAvailableWorks = [];
+
   window.openAssignWorkModal = async (docId, caller = 'admin') => {
     await loadAllWorksFromDB();
     let record = cachedAdminForms.find(x => x.id === docId);
@@ -2374,35 +2411,69 @@
 
     const userEmail = auth.currentUser.email.toLowerCase();
     const isAdm = (userEmail === MASTER_ADMIN) || (currentUserProfile?.role === 'admin') || (caller === 'admin');
-    const availableWorks = isAdm
+    modal4BAvailableWorks = isAdm
       ? allWorksList
       : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
 
-    const sel = document.getElementById('modal4BWorkCodeSelect');
-    sel.innerHTML = '<option value="">-- Select Work Code --</option>' +
-      availableWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 45)}${w.work_name.length > 45 ? '...' : ''}</option>`).join('');
-
-    sel.value = record.work_code || '';
+    document.getElementById('modal4BWorkSearchInput').value = '';
+    document.getElementById('modal4BWorkCodeSelect').value = record.work_code || '';
     document.getElementById('modal4BWorkNameDisplay').value = record.work_name || '';
     document.getElementById('modal4BMemoNo').value = record.memo_no || '';
     document.getElementById('modal4BPlace').value = record.place || (vNameGlobalMap[record.village_code] || '');
     document.getElementById('modal4BFromDate').value = record.from_date || '';
     document.getElementById('modal4BToDate').value = record.to_date || '';
 
+    renderModal4BWorkList();
+
     const vName = vNameGlobalMap[record.village_code] || record.village_code;
     document.getElementById('assign4BApplicantSummary').textContent =
       `Form 4A from ${vName} • ${record.workers.length} Applicant(s) (${record.workers[0]?.name || ''}${record.workers.length > 1 ? ' + ' + (record.workers.length - 1) + ' more' : ''})`;
 
     document.getElementById('assignWork4BModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('modal4BWorkSearchInput').focus(), 80);
   };
 
-  window.onModal4BWorkSelect = () => {
-    const code = document.getElementById('modal4BWorkCodeSelect').value;
+  window.renderModal4BWorkList = () => {
+    const q = (document.getElementById('modal4BWorkSearchInput')?.value || '').trim().toLowerCase();
+    const selectedCode = document.getElementById('modal4BWorkCodeSelect').value;
+    const box = document.getElementById('modal4BWorkSearchResults');
+
+    if (modal4BAvailableWorks.length === 0) {
+      box.innerHTML = '<div style="padding:10px; font-size:12.5px; color:var(--muted);">No works available. Add works in Admin Panel first.</div>';
+      return;
+    }
+
+    const filtered = !q ? modal4BAvailableWorks : modal4BAvailableWorks.filter(w => {
+      const c = (w.work_code || '').toLowerCase();
+      const n = (w.work_name || '').toLowerCase();
+      const s = (w.work_site || '').toLowerCase();
+      return c.includes(q) || n.includes(q) || s.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div style="padding:10px; font-size:12.5px; color:var(--danger);">No matching work found for "' + q + '"</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.slice(0, 40).map(w => {
+      const isSel = w.work_code === selectedCode;
+      return `
+        <div class="work-pick-item ${isSel ? 'selected' : ''}" onclick="selectModal4BWork('${w.work_code.replace(/'/g, "\'")}')">
+          <div class="work-pick-code">${isSel ? '✓ ' : ''}${w.work_code}</div>
+          <div class="work-pick-name">${w.work_name}${w.work_site ? ` <span style="color:#6b7280;">(${w.work_site})</span>` : ''}</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.selectModal4BWork = (code) => {
     const found = allWorksList.find(w => w.work_code === code);
+    document.getElementById('modal4BWorkCodeSelect').value = code;
     document.getElementById('modal4BWorkNameDisplay').value = found ? found.work_name : '';
     if (found && found.work_site && !document.getElementById('modal4BPlace').value) {
       document.getElementById('modal4BPlace').value = found.work_site;
     }
+    renderModal4BWorkList();
   };
 
   window.closeAssign4BModal = () => {
@@ -2889,23 +2960,65 @@
     await loadAllWorksFromDB();
     const userEmail = auth.currentUser.email.toLowerCase();
     const isAdm = (userEmail === MASTER_ADMIN) || (currentUserProfile?.role === 'admin');
-    const myWorks = isAdm
+    supAvailableWorks = isAdm
       ? allWorksList
       : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
 
-    const sel = document.getElementById('f4aWorkCodeSelect');
-    sel.innerHTML = '<option value="">-- Skip (Generate Only Form 4A) --</option>' +
-      myWorks.map(w => `<option value="${w.work_code}">${w.work_code} — ${w.work_name.slice(0, 40)}${w.work_name.length > 40 ? '...' : ''}</option>`).join('');
+    document.getElementById('f4aWorkSearchInput').value = '';
+    document.getElementById('f4aWorkCodeSelect').value = '';
     document.getElementById('f4aWorkNameDisplay').value = '';
+    renderSupervisorWorkSearchList();
   }
 
-  window.onSupervisorSelectWorkCode = () => {
-    const code = document.getElementById('f4aWorkCodeSelect').value;
+  window.renderSupervisorWorkSearchList = () => {
+    const q = (document.getElementById('f4aWorkSearchInput')?.value || '').trim().toLowerCase();
+    const box = document.getElementById('f4aWorkSearchList');
+    const selectedCode = document.getElementById('f4aWorkCodeSelect').value;
+
+    if (supAvailableWorks.length === 0) {
+      box.classList.add('hidden');
+      return;
+    }
+
+    box.classList.remove('hidden');
+    const filtered = !q ? supAvailableWorks : supAvailableWorks.filter(w => {
+      const c = (w.work_code || '').toLowerCase();
+      const n = (w.work_name || '').toLowerCase();
+      const s = (w.work_site || '').toLowerCase();
+      return c.includes(q) || n.includes(q) || s.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div style="padding:8px; font-size:12px; color:var(--danger);">No matching work found.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.slice(0, 30).map(w => {
+      const isSel = w.work_code === selectedCode;
+      return `
+        <div class="work-pick-item ${isSel ? 'selected' : ''}" onclick="selectSupervisorWork('${w.work_code.replace(/'/g, "\'")}')">
+          <div class="work-pick-code">${isSel ? '✓ ' : ''}${w.work_code}</div>
+          <div class="work-pick-name">${w.work_name}</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.selectSupervisorWork = (code) => {
     const found = allWorksList.find(w => w.work_code === code);
+    document.getElementById('f4aWorkCodeSelect').value = code;
     document.getElementById('f4aWorkNameDisplay').value = found ? found.work_name : '';
     if (found && found.work_site && !document.getElementById('f4aPlace').value) {
       document.getElementById('f4aPlace').value = found.work_site;
     }
+    renderSupervisorWorkSearchList();
+  };
+
+  window.clearSupervisorWorkSelection = () => {
+    document.getElementById('f4aWorkCodeSelect').value = '';
+    document.getElementById('f4aWorkNameDisplay').value = '';
+    document.getElementById('f4aWorkSearchInput').value = '';
+    renderSupervisorWorkSearchList();
   };
 
   window.loadSupervisorDashboard = async (userInfoArg) => {
