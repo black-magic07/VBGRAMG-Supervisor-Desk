@@ -447,7 +447,7 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
 
-    /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY (BALANCED FULL A4) ================= */
+    /* ================= FORM 4A & FORM 4B PRINT / MODAL OVERLAY (1 FORM PER FULL A4 PAGE, ZERO BOTTOM CLIPPING) ================= */
     #formPrintModal {
       position: fixed;
       inset: 0;
@@ -470,22 +470,23 @@
       flex-wrap: wrap;
     }
 
-    /* A4 Portrait Sheet (1 Form per Full A4 Page, Balanced Spacing, No Awkward White Gaps) */
+    /* A4 Portrait Sheet (Fits 100% inside 1 A4 page with zero clipping) */
     .a4-sheet {
       width: 100%;
       max-width: 794px;
-      min-height: 1122px;
+      min-height: 1080px;
       margin: 0 auto 20px;
       background: #fff;
       color: #000;
-      padding: 24px 30px;
+      padding: 18px 26px;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
       font-family: "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", Arial, sans-serif;
-      line-height: 1.48;
-      font-size: 14px;
+      line-height: 1.4;
+      font-size: 13px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
     }
 
     .a4-header-wrap {
@@ -493,82 +494,81 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
       border-bottom: 1.5px solid #222;
       position: relative;
     }
     .a4-logo-box {
-      width: 68px;
-      height: 68px;
+      width: 60px;
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .a4-logo-box img { max-width: 68px; max-height: 68px; object-fit: contain; }
+    .a4-logo-box img { max-width: 60px; max-height: 60px; object-fit: contain; }
     .a4-header-center { text-align: center; flex: 1; }
     .a4-page-tag {
       position: absolute;
       right: 0;
-      top: -12px;
-      font-size: 10.5px;
+      top: -10px;
+      font-size: 10px;
       font-weight: 700;
       border: 1px solid #000;
       padding: 1px 6px;
       background: #fff;
     }
-    .a4-header-center h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
-    .a4-header-center h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; }
-    .a4-header-center p { margin: 0; font-size: 13.5px; font-weight: 600; }
+    .a4-header-center h2 { margin: 0 0 3px; font-size: 18.5px; font-weight: 700; }
+    .a4-header-center h3 { margin: 0 0 3px; font-size: 14.5px; font-weight: 700; }
+    .a4-header-center p { margin: 0; font-size: 12.5px; font-weight: 600; }
 
     .a4-to-grid {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      margin: 6px 0 12px;
-      font-size: 13.5px;
+      margin: 4px 0 8px;
+      font-size: 12.5px;
     }
     .a4-to-box { flex: 1; }
-    .a4-or { font-weight: 700; padding-top: 18px; }
+    .a4-or { font-weight: 700; padding-top: 16px; }
 
-    /* Larger, well-proportioned table rows to fill the A4 page naturally */
-    .a4-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    /* Balanced table row height so top + table + bottom receipt/copy fits 1 A4 sheet cleanly */
+    .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
     .a4-table th, .a4-table td {
       border: 1px solid #000;
-      padding: 6px 8px;
-      font-size: 13.5px;
+      padding: 4px 7px;
+      font-size: 12.5px;
       color: #000;
     }
-    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 40px; }
-    .a4-table td { height: 44px; }
+    .a4-table th { background: #f3f4f6; text-align: center; font-weight: 700; height: 34px; }
+    .a4-table td { height: 34px; }
 
     .a4-bottom-block {
-      margin-top: auto;
-      padding-top: 8px;
+      padding-top: 4px;
     }
     .a4-sign-row {
       display: flex;
       justify-content: space-between;
-      margin-top: 22px;
-      font-size: 13.5px;
+      margin-top: 14px;
+      font-size: 12.5px;
     }
     .a4-cutline {
       border-top: 1.5px dashed #000;
-      margin: 18px 0 12px;
+      margin: 10px 0 8px;
     }
     .a4-receipt-title {
       text-align: center;
       font-weight: 700;
-      font-size: 14.5px;
-      margin-bottom: 6px;
+      font-size: 13.5px;
+      margin-bottom: 4px;
       text-decoration: underline;
     }
 
     @page {
       size: A4 portrait;
-      margin: 8mm 10mm;
+      margin: 7mm 9mm;
     }
     @media print {
       html, body {
@@ -598,17 +598,20 @@
         border-radius: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        height: 277mm !important;
-        min-height: 277mm !important;
+        height: 278mm !important;
+        min-height: 278mm !important;
+        max-height: 278mm !important;
         margin: 0 !important;
-        padding: 3mm 2mm !important;
+        padding: 2mm !important;
         display: flex !important;
         flex-direction: column !important;
+        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+        overflow: hidden !important;
       }
-      .a4-table th { height: 38px !important; }
-      .a4-table td { height: 42px !important; }
+      .a4-table th { height: 32px !important; }
+      .a4-table td { height: 33px !important; }
       .page-break {
         page-break-after: always !important;
         break-after: page !important;
@@ -980,6 +983,9 @@
         <label>Special Note (বিশেষ দ্রষ্টব্য)</label>
         <textarea id="tpl4BNote" rows="2"></textarea>
 
+        <label>Bottom Copy Forwarded Text (প্রতিলিপি অংশের লেখা)</label>
+        <textarea id="tpl4BCopyNote" rows="2"></textarea>
+
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
           <button class="btn" id="btnSaveTemplate" onclick="saveFormTemplates()">💾 Save Form 4A & 4B Settings</button>
           <button class="btn btn-outline" type="button" onclick="resetDefaultTemplate()">Reset Both to Default</button>
@@ -1146,9 +1152,12 @@
       <div id="supActiveJCView" class="hidden">
         <div class="back-bar">
           <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
-          <button class="btn btn-blue btn-sm" onclick="openSupSubView('create4a')">
-            📝 Open Create Form 4A (<span id="activeJCCartCount">0</span> Selected)
-          </button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="loadSupActiveJobCards()">Refresh</button>
+            <button class="btn btn-blue btn-sm" onclick="openSupSubView('create4a')">
+              📝 Open Create Form 4A (<span id="activeJCCartCount">0</span> Selected)
+            </button>
+          </div>
         </div>
 
         <div class="card" style="padding:12px 16px; margin-bottom:10px;">
@@ -1378,7 +1387,8 @@
     f4bDesc: '[যৌথ কাজে বরাদ্দের প্রাপ্তি স্বীকার ও রসিদ]',
     f4bIntro: 'আপনার / আপনাদের আবেদনের ভিত্তিতে আপনাকে / আপনাদের নিম্নলিখিত প্রকল্পে কাজ বরাদ্দ করা হচ্ছে।',
     f4bSignLabel: 'গ্রাম পঞ্চায়েতের আধিকারিকের স্বাক্ষর',
-    f4bNote: 'বিশেষ দ্রষ্টব্য: আবেদনকারীগণ যদি বরাদ্দকৃত স্থানে নির্দিষ্ট তারিখে কাজে যোগ না দেন, তবে তারা নিয়ম অনুযায়ী বেকারত্ব ভাতা পাওয়ার অধিকারী হবেন না।'
+    f4bNote: 'বিশেষ দ্রষ্টব্য: আবেদনকারীগণ যদি বরাদ্দকৃত স্থানে নির্দিষ্ট তারিখে কাজে যোগ না দেন, তবে তারা নিয়ম অনুযায়ী বেকারত্ব ভাতা পাওয়ার অধিকারী হবেন না।',
+    f4bCopyNote: 'প্রতিলিপি অবগতি ও প্রয়োজনীয় ব্যবস্থা গ্রহণের জন্য প্রোগ্রাম অফিসার, বজবজ ২ নং ব্লকের কাছে পাঠানো হল এবং একটি কপি স্কিম ফাইল এ রাখা হল।'
   };
 
   let activeFormTemplate = { ...DEFAULT_FORM_TEMPLATE };
@@ -1396,6 +1406,7 @@
   let currentPage = 1;
   let familyMap = {};
   let activeVillageCode = '';
+  let activeSupSubViewName = 'home';
   let supStatusFilter = 'all';
   let supActiveJobCardsList = [];
 
@@ -1432,6 +1443,18 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  // Helper: extract clean village prefix from Job Card No or Village Code
+  function normalizeVCode(codeStr) {
+    return String(codeStr || '').trim().toUpperCase();
+  }
+
+  function getWorkerVillageCode(jcStr, fallbackVCode = '') {
+    if (jcStr && jcStr.includes('/')) {
+      return normalizeVCode(jcStr.split('/')[0]);
+    }
+    return normalizeVCode(fallbackVCode);
   }
 
   // Evaluate 4 statuses of a worker
@@ -1545,6 +1568,7 @@
     const nowTs = Date.now();
     for (const w of workersList) {
       const docKey = `${w.jc}__${w.appNo}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const vCodeNorm = getWorkerVillageCode(w.jc, villageCode);
       const ref = db.collection('active_job_cards').doc(docKey);
       const snap = await ref.get();
       if (snap.exists) {
@@ -1553,7 +1577,7 @@
           jc: w.jc,
           appNo: w.appNo,
           name: w.name,
-          village_code: villageCode || (w.jc.includes('/') ? w.jc.split('/')[0] : ''),
+          village_code: vCodeNorm,
           formCount: prevCount + 1,
           lastTs: nowTs
         }, { merge: true });
@@ -1562,7 +1586,7 @@
           jc: w.jc,
           appNo: w.appNo,
           name: w.name,
-          village_code: villageCode || (w.jc.includes('/') ? w.jc.split('/')[0] : ''),
+          village_code: vCodeNorm,
           formCount: 1,
           lastTs: nowTs
         });
@@ -2126,6 +2150,7 @@
     document.getElementById('tpl4BIntro').value = activeFormTemplate.f4bIntro;
     document.getElementById('tpl4BSignLabel').value = activeFormTemplate.f4bSignLabel;
     document.getElementById('tpl4BNote').value = activeFormTemplate.f4bNote;
+    document.getElementById('tpl4BCopyNote').value = activeFormTemplate.f4bCopyNote || DEFAULT_FORM_TEMPLATE.f4bCopyNote;
 
     updateLogoGuideSlots();
     syncGuideText();
@@ -2214,7 +2239,8 @@
       f4bDesc: document.getElementById('tpl4BDesc').value.trim(),
       f4bIntro: document.getElementById('tpl4BIntro').value.trim(),
       f4bSignLabel: document.getElementById('tpl4BSignLabel').value.trim(),
-      f4bNote: document.getElementById('tpl4BNote').value.trim()
+      f4bNote: document.getElementById('tpl4BNote').value.trim(),
+      f4bCopyNote: document.getElementById('tpl4BCopyNote').value.trim()
     };
   }
 
@@ -2698,6 +2724,7 @@
 
   // ================= SUPERVISOR FUNCTIONS =================
   window.openSupSubView = async (viewName) => {
+    activeSupSubViewName = viewName;
     document.getElementById('supHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('supJobCardView').classList.toggle('hidden', viewName !== 'list');
     document.getElementById('supActiveJCView').classList.toggle('hidden', viewName !== 'activejc');
@@ -2719,71 +2746,87 @@
       renderForm4ASelectedList();
       renderForm4ASearchResults('');
     } else if (viewName === 'my4a') {
-      loadSupervisorSubmittedForms();
+      await loadSupervisorSubmittedForms();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Permanent Supervisor Active Job Cards Loader
+  // Permanent Supervisor Active Job Cards Loader (Multi-Village Safe)
   window.loadSupActiveJobCards = async () => {
+    const requestedVCode = activeVillageCode;
+    const normTargetVCode = normalizeVCode(requestedVCode);
+
+    supActiveJobCardsList = [];
     const box = document.getElementById('supActiveJCResults');
+    const searchEl = document.getElementById('supActiveJCSearch');
+    if (searchEl) searchEl.value = '';
     box.innerHTML = '<div class="card">Loading permanent active job cards...</div>';
     document.getElementById('activeJCCartCount').textContent = selectedWorkers4A.length;
 
-    const vDisplayName = vNameGlobalMap[activeVillageCode] || activeVillageCode;
+    const vDisplayName = vNameGlobalMap[requestedVCode] && vNameGlobalMap[requestedVCode] !== requestedVCode
+      ? `${vNameGlobalMap[requestedVCode]} (${requestedVCode})`
+      : requestedVCode;
     document.getElementById('supActiveJCVillageLbl').textContent = 'Village: ' + vDisplayName;
 
-    const workerLookup = {};
-    currentVillageWorkers.forEach(w => {
-      workerLookup[`${w.jc}__${w.appNo}`] = w;
-    });
-
-    const activeMap = {};
-
-    // 1. Read from permanent 'active_job_cards' for this village
-    const permSnap = await db.collection('active_job_cards')
-      .where('village_code', '==', activeVillageCode)
-      .get();
-
-    permSnap.forEach(doc => {
-      const d = doc.data();
-      const key = `${d.jc}__${d.appNo}`;
-      const fullInfo = workerLookup[key] || d;
-      activeMap[key] = {
-        ...fullInfo,
-        jc: d.jc,
-        appNo: d.appNo,
-        name: fullInfo.name || d.name,
-        formCount: d.formCount || 1,
-        lastTs: d.lastTs || 0
-      };
-    });
-
-    // 2. Also include any existing 'form_4a_submissions' for backward compatibility
-    const snap = await db.collection('form_4a_submissions')
-      .where('village_code', '==', activeVillageCode)
-      .get();
-
-    snap.forEach(doc => {
-      const sub = doc.data();
-      (sub.workers || []).forEach(w => {
-        const key = `${w.jc}__${w.appNo}`;
-        if (!activeMap[key]) {
-          const fullInfo = workerLookup[key] || w;
-          activeMap[key] = {
-            ...fullInfo,
-            jc: w.jc,
-            appNo: w.appNo,
-            name: fullInfo.name || w.name,
-            formCount: 1,
-            lastTs: sub.created_ts || 0
-          };
-        }
+    try {
+      const workerLookup = {};
+      currentVillageWorkers.forEach(w => {
+        workerLookup[`${w.jc}__${w.appNo}`] = w;
       });
-    });
 
-    supActiveJobCardsList = Object.values(activeMap).sort((a, b) => b.lastTs - a.lastTs);
-    renderSupActiveJCList();
+      const activeMap = {};
+
+      // 1. Read permanent 'active_job_cards' & filter reliably by normalized village prefix / code
+      const permSnap = await db.collection('active_job_cards').get();
+      permSnap.forEach(doc => {
+        const d = doc.data();
+        const wVCode = getWorkerVillageCode(d.jc, d.village_code);
+        if (wVCode !== normTargetVCode) return;
+
+        const key = `${d.jc}__${d.appNo}`;
+        const fullInfo = workerLookup[key] || d;
+        activeMap[key] = {
+          ...fullInfo,
+          jc: d.jc,
+          appNo: d.appNo,
+          name: fullInfo.name || d.name,
+          formCount: d.formCount || 1,
+          lastTs: d.lastTs || 0
+        };
+      });
+
+      // 2. Also include any existing 'form_4a_submissions' matching this village
+      const subSnap = await db.collection('form_4a_submissions').get();
+      subSnap.forEach(doc => {
+        const sub = doc.data();
+        const subVCode = normalizeVCode(sub.village_code);
+        (sub.workers || []).forEach(w => {
+          const wVCode = getWorkerVillageCode(w.jc, subVCode);
+          if (wVCode !== normTargetVCode) return;
+
+          const key = `${w.jc}__${w.appNo}`;
+          if (!activeMap[key]) {
+            const fullInfo = workerLookup[key] || w;
+            activeMap[key] = {
+              ...fullInfo,
+              jc: w.jc,
+              appNo: w.appNo,
+              name: fullInfo.name || w.name,
+              formCount: 1,
+              lastTs: sub.created_ts || 0
+            };
+          }
+        });
+      });
+
+      // Ignore stale response if user switched villages rapidly
+      if (normalizeVCode(activeVillageCode) !== normTargetVCode) return;
+
+      supActiveJobCardsList = Object.values(activeMap).sort((a, b) => b.lastTs - a.lastTs);
+      renderSupActiveJCList();
+    } catch (err) {
+      box.innerHTML = `<div class="card" style="color:var(--danger);">Error loading Active Job Cards: ${err.message}</div>`;
+    }
   };
 
   window.renderSupActiveJCList = () => {
@@ -2924,12 +2967,14 @@
 
   async function loadSingleVillageWorkers(vCode) {
     activeVillageCode = vCode;
+    supActiveJobCardsList = [];
     const safeVId = vCode.replace(/[^a-zA-Z0-9_-]/g, '_');
     const vDisplayName = vNameGlobalMap[vCode] && vNameGlobalMap[vCode] !== vCode ? `${vNameGlobalMap[vCode]} (${vCode})` : vCode;
     
     document.getElementById('supHomeVillageTitle').textContent = 'Active Village: ' + vDisplayName;
     document.getElementById('supVillageLabel').textContent = vDisplayName;
     document.getElementById('f4aVillageLabel').textContent = vDisplayName;
+    document.getElementById('supActiveJCVillageLbl').textContent = 'Village: ' + vDisplayName;
     document.getElementById('searchInput').value = '';
     supStatusFilter = 'all';
 
@@ -2937,19 +2982,30 @@
     if (!vDataSnap.exists) {
       currentVillageWorkers = [];
       filteredWorkers = [];
-      refreshSupFilteredView();
-      return;
+      familyMap = {};
+    } else {
+      currentVillageWorkers = vDataSnap.data().workers || [];
+      familyMap = {};
+      currentVillageWorkers.forEach(w => {
+        if (!familyMap[w.jc]) familyMap[w.jc] = [];
+        familyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
+      });
     }
 
-    currentVillageWorkers = vDataSnap.data().workers || [];
-    
-    familyMap = {};
-    currentVillageWorkers.forEach(w => {
-      if (!familyMap[w.jc]) familyMap[w.jc] = [];
-      familyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
-    });
-
     refreshSupFilteredView();
+
+    // If supervisor is currently viewing Active Job Cards, Create Form 4A, or My Submitted Forms, refresh that view immediately
+    if (activeSupSubViewName === 'activejc') {
+      await loadSupActiveJobCards();
+    } else if (activeSupSubViewName === 'create4a') {
+      const vName = vNameGlobalMap[activeVillageCode] || '';
+      if (vName !== activeVillageCode) {
+        document.getElementById('f4aPlace').value = vName;
+      }
+      renderForm4ASearchResults(document.getElementById('f4aSearchInput').value.trim().toLowerCase());
+    } else if (activeSupSubViewName === 'my4a') {
+      await loadSupervisorSubmittedForms();
+    }
   }
 
   window.setSupStatusFilter = (filterKey) => {
@@ -3304,7 +3360,7 @@
     return (str || '').replace(/\n/g, '<br>');
   }
 
-  // ================= RENDER NEW FORM 4A (BALANCED FULL A4, NO AWKWARD WHITE GAP) =================
+  // ================= RENDER FORM 4A (1 FORM PER FULL A4 PAGE, ZERO CLIPPING) =================
   function renderForm4APrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
@@ -3335,7 +3391,7 @@
           <tr>
             <td style="text-align:center; width:55px;">${toBengaliDigits(i + 1)}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:13px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
             <td style="width:105px;"></td>
             <td style="width:150px;"></td>
           </tr>
@@ -3366,9 +3422,9 @@
               <div class="a4-to-box">${nl2br(tpl.rightTo)}</div>
             </div>
 
-            <div style="margin:8px 0 6px; font-weight:700;">${tpl.subject}</div>
+            <div style="margin:6px 0 4px; font-weight:700;">${tpl.subject}</div>
 
-            <p style="margin:4px 0 8px; text-align:justify;">${tpl.bodyText}</p>
+            <p style="margin:3px 0 6px; text-align:justify;">${tpl.bodyText}</p>
           </div>
 
           <table class="a4-table">
@@ -3387,7 +3443,7 @@
           </table>
 
           <div class="a4-bottom-block">
-            <p style="margin:6px 0 10px;">
+            <p style="margin:4px 0 8px;">
               আমরা সকলেই আগামী ${fromStr} তারিখ হতে ${toStr} তারিখ পর্যন্ত (মোট ${daysStr} দিন) কাজে করতে প্রস্তুত।
             </p>
 
@@ -3396,7 +3452,7 @@
                 তারিখ: ${appDateStr}<br><br>
                 স্থান: <strong>${data.place || '____________________'}</strong>
               </div>
-              <div style="text-align:center; padding-top:22px;">
+              <div style="text-align:center; padding-top:18px;">
                 ___________________________________<br>
                 ${tpl.repSignLabel}
               </div>
@@ -3405,7 +3461,7 @@
             <div class="a4-cutline"></div>
 
             <div class="a4-receipt-title">${tpl.receiptTitle}</div>
-            <p style="margin:6px 0 24px;">
+            <p style="margin:4px 0 18px;">
               উপরোক্ত <strong>${countStr}</strong> জন আবেদনকারীর যৌথ কাজের আবেদনপত্রটি (Form 4A) আজ ${receiptDateStr} তারিখে গ্রাম পঞ্চায়েত কার্যালয়ে গ্রহণ করা হলো।
             </p>
 
@@ -3419,7 +3475,7 @@
     }).join('');
   }
 
-  // ================= RENDER NEW FORM 4B (BALANCED FULL A4, NO AWKWARD WHITE GAP) =================
+  // ================= RENDER FORM 4B (1 FORM PER FULL A4 PAGE, COMPLETE COPY NOTE, ZERO CLIPPING) =================
   function renderForm4BPrintSheet(data, tpl = activeFormTemplate) {
     const area = document.getElementById('formPrintArea');
     const allWorkers = data.workers || [];
@@ -3437,6 +3493,7 @@
     const toDateStr = data.to_date ? toBengaliDigits(formatDateDisplay(data.to_date)) : '';
     const appDateStr = data.app_date ? `<strong>${toBengaliDigits(formatDateDisplay(data.app_date))}</strong>` : '____________________';
     const memoStr = data.memo_no ? `<strong>${data.memo_no}</strong>` : '________________________';
+    const copyNoteText = tpl.f4bCopyNote || DEFAULT_FORM_TEMPLATE.f4bCopyNote;
 
     const leftLogoHtml = tpl.f4bLeftLogo ? `<div class="a4-logo-box"><img src="${tpl.f4bLeftLogo}" alt="Logo" /></div>` : (tpl.f4bRightLogo ? '<div class="a4-logo-box"></div>' : '');
     const rightLogoHtml = tpl.f4bRightLogo ? `<div class="a4-logo-box"><img src="${tpl.f4bRightLogo}" alt="Logo" /></div>` : (tpl.f4bLeftLogo ? '<div class="a4-logo-box"></div>' : '');
@@ -3449,7 +3506,7 @@
           <tr>
             <td style="text-align:center; width:60px;">${i + 1}</td>
             <td style="font-weight:600;">${w ? w.name : ''}</td>
-            <td style="font-family:monospace; font-size:13px; width:215px;">${w ? w.jc : ''}</td>
+            <td style="font-family:monospace; font-size:12.5px; width:215px;">${w ? w.jc : ''}</td>
             <td style="text-align:center; width:115px;">${w ? fromDateStr : ''}</td>
             <td style="text-align:center; width:115px;">${w ? toDateStr : ''}</td>
           </tr>
@@ -3475,16 +3532,16 @@
               ${rightLogoHtml}
             </div>
 
-            <div style="display:flex; justify-content:space-between; margin:10px 0 8px; font-weight:600;">
+            <div style="display:flex; justify-content:space-between; margin:6px 0 4px; font-weight:600;">
               <div>মেমো নংঃ ${memoStr}</div>
               <div>তারিখঃ ${appDateStr}</div>
             </div>
 
-            <div style="margin:6px 0;">
+            <div style="margin:4px 0;">
               শ্রী/ শ্রীমতি <strong>${firstApplicantName}</strong> ${chunkWorkers.length > 1 ? `ও অন্যান্য (${toBengaliDigits(chunkWorkers.length)} জন)` : ''}
             </div>
 
-            <p style="margin:4px 0 8px;">${tpl.f4bIntro}</p>
+            <p style="margin:3px 0 6px;">${tpl.f4bIntro}</p>
           </div>
 
           <table class="a4-table">
@@ -3503,32 +3560,38 @@
           </table>
 
           <div class="a4-bottom-block">
-            <div style="margin-top:6px; line-height:1.6;">
+            <div style="margin-top:4px; line-height:1.45;">
               <div style="font-weight:700; text-decoration:underline; margin-bottom:2px;">কাজের সাধারণ বিবরণ:</div>
               <div>কাজের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
               <div>কাজের কোডঃ <strong style="font-family:monospace;">${data.work_code || '____________________________________________________'}</strong></div>
               <div>কাজের স্থান ও সময়ঃ <strong>${placeAndTime || '____________________________________________________'}</strong></div>
             </div>
 
-            <p style="margin:10px 0; font-size:13px; text-align:justify;">
+            <p style="margin:6px 0; font-size:12px; text-align:justify;">
               <strong>${tpl.f4bNote}</strong>
             </p>
 
-            <div style="text-align:right; margin-top:26px; font-weight:600;">
+            <div style="text-align:right; margin-top:16px; font-weight:600;">
               ___________________________________<br>
               ${tpl.f4bSignLabel}
             </div>
 
             <div class="a4-cutline"></div>
 
-            <div style="display:flex; justify-content:space-between; margin:6px 0; font-weight:600;">
+            <div style="display:flex; justify-content:space-between; margin:4px 0; font-weight:600;">
               <div>মেমো নংঃ ${memoStr}</div>
               <div>তারিখঃ ${appDateStr}</div>
             </div>
-            <div style="line-height:1.6; margin-top:4px;">
+            <div style="line-height:1.45; margin-top:2px;">
               <div>আবেদনকারীর নামঃ <strong>${firstApplicantName}</strong> ${chunkWorkers.length > 1 ? `ও অন্যান্য (${toBengaliDigits(chunkWorkers.length)} জন)` : ''}</div>
               <div>প্রকল্পের নামঃ <strong>${data.work_name || '____________________________________________________'}</strong></div>
-              <div style="margin-top:8px; font-weight:700;">প্রতিলিপি</div>
+              <div style="margin-top:4px; font-size:12px; text-align:justify;">
+                <strong>প্রতিলিপি:</strong> ${copyNoteText}
+              </div>
+              <div style="text-align:right; margin-top:14px; font-weight:600;">
+                ___________________________________<br>
+                ${tpl.f4bSignLabel}
+              </div>
             </div>
           </div>
         </div>
