@@ -427,6 +427,64 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
+    /* Work Directory Filter Pills & Cards */
+    .filter-pills-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .f-pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #374151;
+    }
+    .f-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .work-dir-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .work-dir-code {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .work-dir-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111827;
+      margin: 6px 0 4px;
+      line-height: 1.35;
+    }
+    .work-dir-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     /* Searchable Work Picker */
     .work-search-results {
       max-height: 175px;
@@ -713,8 +771,12 @@
           <h3>📥 Received Form 4A & Generate 4B</h3>
           <p>View received Form 4A, assign Work Code to generate Form 4B PDF, or export Excel</p>
         </div>
-        <div class="menu-tile indigo" onclick="openAdminSubView('works')">
-          <h3>🛠️ Work List & Supervisor Tagging</h3>
+        <div class="menu-tile indigo" onclick="openAdminSubView('workdir')">
+          <h3>📋 All Work List & Search</h3>
+          <p>Search all works by Work Code or Name, filter Tagged/Untagged, edit, delete, or export Excel</p>
+        </div>
+        <div class="menu-tile blue" onclick="openAdminSubView('works')">
+          <h3>➕ Upload / Add & Tag Work</h3>
           <p>Add Unique Work Code & Work Name (Manual + Excel Bulk Upload) and tag to Supervisors</p>
         </div>
         <div class="menu-tile purple" onclick="openAdminSubView('template4a')">
@@ -811,6 +873,36 @@
           <span style="font-size:13px; color:var(--muted);">Loading submitted list...</span>
         </div>
       </div>
+    </div>
+
+    <!-- ADMIN SUB-VIEW 3A: ALL WORK LIST DIRECTORY & SEARCH -->
+    <div id="adminWorkDirView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="openAdminSubView('works')">+ Add / Upload Work</button>
+          <button class="btn btn-blue btn-sm" onclick="exportAdminWorkListExcel()">📥 Export Work List (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px 16px; margin-bottom:12px;">
+        <h2 style="margin-bottom:8px;">📋 All Work List & Search</h2>
+        <div class="filter-pills-row" id="adminWorkFilterPills">
+          <button class="f-pill active" id="pillWorkAll" onclick="setAdminWorkFilter('all')">All Works (0)</button>
+          <button class="f-pill" id="pillWorkTagged" onclick="setAdminWorkFilter('tagged')">Tagged to Supervisor (0)</button>
+          <button class="f-pill" id="pillWorkUntagged" onclick="setAdminWorkFilter('untagged')">Untagged / Open (0)</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="adminWorkDirSearch" class="search-input" placeholder="Search Work Code (last digits), Work Name, Site, or Supervisor..." oninput="renderAdminWorkDirectory()" />
+        <div class="stats-bar">
+          <span id="adminWorkDirFilterLbl">Filter: All Works</span>
+          <span id="adminWorkDirCountLbl">Showing 0 works</span>
+        </div>
+      </div>
+
+      <div id="adminWorkDirResults"></div>
     </div>
 
     <!-- ADMIN SUB-VIEW 3: WORK LIST & SUPERVISOR TAGGING -->
@@ -1147,6 +1239,10 @@
             <h3>⭐ Active Job Cards</h3>
             <p>Permanent list of workers who already had Form 4A generated — quick-add to Form 4A/4B</p>
           </div>
+          <div class="menu-tile indigo" onclick="openSupSubView('worklist')">
+            <h3>🛠️ My Work List</h3>
+            <p>View & search all Work Codes, Work Names & Sites assigned to you and use directly in forms</p>
+          </div>
           <div class="menu-tile blue" onclick="openSupSubView('create4a')">
             <h3>📝 Create Form 4A</h3>
             <p>Select applicants (Job Card No) to generate Form 4A (Work Code optional for Form 4B)</p>
@@ -1212,6 +1308,31 @@
         </div>
 
         <div id="supActiveJCResults"></div>
+      </div>
+
+      <!-- 2C. SUPERVISOR MY WORK LIST & SEARCH SUB-VIEW -->
+      <div id="supWorkListView" class="hidden">
+        <div class="back-bar">
+          <button class="btn btn-outline btn-sm" onclick="openSupSubView('home')">← Back to Menu</button>
+          <button class="btn btn-blue btn-sm" onclick="loadSupervisorWorkDirectory()">Refresh Work List</button>
+        </div>
+
+        <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+          <h2 style="margin-bottom:4px;">🛠️ Assigned Work List & Search</h2>
+          <p style="font-size:12.5px; color:var(--muted); margin:0;">
+            Search by Work Code (last digits), Work Name, or Work Site. Click <b>"📝 Use for Form 4A / 4B"</b> to select that work directly.
+          </p>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="supWorkDirSearch" class="search-input" placeholder="Search Work Code (e.g. 636090), Work Name, or Site..." oninput="renderSupervisorWorkDirectory()" />
+          <div class="stats-bar">
+            <span>My Assigned Works</span>
+            <span id="supWorkDirCountLbl">Showing 0 works</span>
+          </div>
+        </div>
+
+        <div id="supWorkDirResults"></div>
       </div>
 
       <!-- 3. CREATE FORM 4A SUB-VIEW -->
@@ -1726,11 +1847,15 @@
   });
 
   // ================= ADMIN NAVIGATION & FUNCTIONS =================
+  let adminWorkFilterMode = 'all';
+  let adminWorkSupNameMap = {};
+
   window.openAdminSubView = async (viewName) => {
     document.getElementById('adminHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('adminJobCardsView').classList.toggle('hidden', viewName !== 'jobcards');
     document.getElementById('adminActiveJCView').classList.toggle('hidden', viewName !== 'activejc');
     document.getElementById('adminReceived4AView').classList.toggle('hidden', viewName !== 'received4a');
+    document.getElementById('adminWorkDirView').classList.toggle('hidden', viewName !== 'workdir');
     document.getElementById('adminWorksView').classList.toggle('hidden', viewName !== 'works');
     document.getElementById('adminTemplate4AView').classList.toggle('hidden', viewName !== 'template4a');
     document.getElementById('adminUploadView').classList.toggle('hidden', viewName !== 'upload');
@@ -1743,6 +1868,8 @@
       await loadAdminActiveJobCards();
     } else if (viewName === 'received4a') {
       await loadAdminForm4AList();
+    } else if (viewName === 'workdir') {
+      await loadAdminWorkDirectory();
     } else if (viewName === 'works') {
       await renderWorkManagementSection();
     } else if (viewName === 'template4a') {
@@ -1751,6 +1878,118 @@
       await renderVillagesAndUsers();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.loadAdminWorkDirectory = async () => {
+    document.getElementById('adminWorkDirResults').innerHTML = '<div class="card">Loading work list...</div>';
+    await loadAllWorksFromDB();
+    const uSnap = await db.collection('users').get();
+    adminWorkSupNameMap = {};
+    uSnap.forEach(d => {
+      const u = d.data();
+      adminWorkSupNameMap[u.email] = u.name;
+    });
+    adminWorkFilterMode = 'all';
+    document.getElementById('adminWorkDirSearch').value = '';
+    renderAdminWorkDirectory();
+  };
+
+  window.setAdminWorkFilter = (mode) => {
+    adminWorkFilterMode = mode;
+    renderAdminWorkDirectory();
+  };
+
+  window.renderAdminWorkDirectory = () => {
+    const totalCount = allWorksList.length;
+    const taggedCount = allWorksList.filter(w => (w.assigned_supervisors || []).length > 0).length;
+    const untaggedCount = totalCount - taggedCount;
+
+    document.getElementById('pillWorkAll').textContent = `All Works (${totalCount})`;
+    document.getElementById('pillWorkTagged').textContent = `Tagged (${taggedCount})`;
+    document.getElementById('pillWorkUntagged').textContent = `Untagged (${untaggedCount})`;
+
+    document.getElementById('pillWorkAll').classList.toggle('active', adminWorkFilterMode === 'all');
+    document.getElementById('pillWorkTagged').classList.toggle('active', adminWorkFilterMode === 'tagged');
+    document.getElementById('pillWorkUntagged').classList.toggle('active', adminWorkFilterMode === 'untagged');
+
+    const lblMap = { all: 'Filter: All Works', tagged: 'Filter: Tagged to Supervisor', untagged: 'Filter: Untagged Works' };
+    document.getElementById('adminWorkDirFilterLbl').textContent = lblMap[adminWorkFilterMode];
+
+    const q = (document.getElementById('adminWorkDirSearch')?.value || '').trim().toLowerCase();
+    const filtered = allWorksList.filter(w => {
+      const sups = w.assigned_supervisors || [];
+      if (adminWorkFilterMode === 'tagged' && sups.length === 0) return false;
+      if (adminWorkFilterMode === 'untagged' && sups.length > 0) return false;
+
+      if (!q) return true;
+      const c = (w.work_code || '').toLowerCase();
+      const n = (w.work_name || '').toLowerCase();
+      const s = (w.work_site || '').toLowerCase();
+      const supText = sups.map(em => `${em} ${adminWorkSupNameMap[em] || ''}`.toLowerCase()).join(' ');
+      return c.includes(q) || n.includes(q) || s.includes(q) || supText.includes(q);
+    });
+
+    document.getElementById('adminWorkDirCountLbl').textContent = `Showing ${filtered.length} of ${totalCount} work(s)`;
+    const box = document.getElementById('adminWorkDirResults');
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching works found.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.map(w => {
+      const sups = w.assigned_supervisors || [];
+      const supBadges = sups.length > 0
+        ? sups.map(em => `<span class="tag-pill">${adminWorkSupNameMap[em] || em}</span>`).join(' ')
+        : `<span class="badge badge-warn">Untagged</span>`;
+      const escCode = (w.work_code || '').replace(/'/g, "\'");
+
+      return `
+        <div class="work-dir-card">
+          <div style="flex:1; min-width:220px;">
+            <span class="work-dir-code">${w.work_code}</span>
+            ${w.work_site ? `<span class="wc-appno" style="margin-left:4px;">📍 ${w.work_site}</span>` : ''}
+            <div class="work-dir-name">${w.work_name}</div>
+            <div class="work-dir-meta">Assigned: ${supBadges}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-blue btn-sm" onclick="editWorkFromDir('${escCode}')">Edit / Tag</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteWorkFromDir('${escCode}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.editWorkFromDir = async (workCode) => {
+    await openAdminSubView('works');
+    editWorkItem(workCode);
+  };
+
+  window.deleteWorkFromDir = async (workCode) => {
+    if (!confirm('Delete work ' + workCode + '?')) return;
+    const safeId = workCode.replace(/[^a-zA-Z0-9_-]/g, '_');
+    await db.collection('work_list').doc(safeId).delete();
+    showToast('Work deleted');
+    await loadAdminWorkDirectory();
+  };
+
+  window.exportAdminWorkListExcel = () => {
+    if (allWorksList.length === 0) {
+      showToast('No works available to export');
+      return;
+    }
+    const rows = allWorksList.map((w, i) => ({
+      'Sl No': i + 1,
+      'Work Code': w.work_code,
+      'Work Name': w.work_name,
+      'Work Site': w.work_site || '',
+      'Tagged Supervisors': (w.assigned_supervisors || []).map(em => adminWorkSupNameMap[em] || em).join(', ') || 'Untagged'
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Work_List");
+    XLSX.writeFile(wb, "VBGRAMG_Work_List_" + new Date().toISOString().slice(0,10) + ".xlsx");
   };
 
   async function loadAdminPanel() {
@@ -2798,11 +3037,14 @@
   }
 
   // ================= SUPERVISOR FUNCTIONS =================
+  let preselectedWorkForCreate4A = '';
+
   window.openSupSubView = async (viewName) => {
     activeSupSubViewName = viewName;
     document.getElementById('supHomeMenu').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('supJobCardView').classList.toggle('hidden', viewName !== 'list');
     document.getElementById('supActiveJCView').classList.toggle('hidden', viewName !== 'activejc');
+    document.getElementById('supWorkListView').classList.toggle('hidden', viewName !== 'worklist');
     document.getElementById('supCreate4AView').classList.toggle('hidden', viewName !== 'create4a');
     document.getElementById('supMy4AView').classList.toggle('hidden', viewName !== 'my4a');
 
@@ -2812,8 +3054,14 @@
       refreshSupFilteredView();
     } else if (viewName === 'activejc') {
       await loadSupActiveJobCards();
+    } else if (viewName === 'worklist') {
+      await loadSupervisorWorkDirectory();
     } else if (viewName === 'create4a') {
       await populateSupervisorWorkDropdown();
+      if (preselectedWorkForCreate4A) {
+        selectSupervisorWork(preselectedWorkForCreate4A);
+        preselectedWorkForCreate4A = '';
+      }
       const vName = vNameGlobalMap[activeVillageCode] || '';
       if (!document.getElementById('f4aPlace').value && vName !== activeVillageCode) {
         document.getElementById('f4aPlace').value = vName;
@@ -2824,6 +3072,58 @@
       await loadSupervisorSubmittedForms();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.loadSupervisorWorkDirectory = async () => {
+    document.getElementById('supWorkDirResults').innerHTML = '<div class="card">Loading your assigned works...</div>';
+    await loadAllWorksFromDB();
+    const userEmail = auth.currentUser.email.toLowerCase();
+    const isAdm = (userEmail === MASTER_ADMIN) || (currentUserProfile?.role === 'admin');
+    supAvailableWorks = isAdm
+      ? allWorksList
+      : allWorksList.filter(w => (w.assigned_supervisors || []).includes(userEmail));
+    document.getElementById('supWorkDirSearch').value = '';
+    renderSupervisorWorkDirectory();
+  };
+
+  window.renderSupervisorWorkDirectory = () => {
+    const q = (document.getElementById('supWorkDirSearch')?.value || '').trim().toLowerCase();
+    const filtered = !q ? supAvailableWorks : supAvailableWorks.filter(w => {
+      const c = (w.work_code || '').toLowerCase();
+      const n = (w.work_name || '').toLowerCase();
+      const s = (w.work_site || '').toLowerCase();
+      return c.includes(q) || n.includes(q) || s.includes(q);
+    });
+
+    document.getElementById('supWorkDirCountLbl').textContent = `Showing ${filtered.length} of ${supAvailableWorks.length} work(s)`;
+    const box = document.getElementById('supWorkDirResults');
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No works assigned or matching your search.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.map(w => {
+      const escCode = (w.work_code || '').replace(/'/g, "\'");
+      return `
+        <div class="work-dir-card">
+          <div style="flex:1; min-width:220px;">
+            <span class="work-dir-code">${w.work_code}</span>
+            ${w.work_site ? `<span class="wc-appno" style="margin-left:4px;">📍 ${w.work_site}</span>` : ''}
+            <div class="work-dir-name">${w.work_name}</div>
+          </div>
+          <div>
+            <button class="btn btn-sm" onclick="useWorkInCreateForm('${escCode}')">📝 Use for Form 4A / 4B</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.useWorkInCreateForm = async (workCode) => {
+    preselectedWorkForCreate4A = workCode;
+    showToast('Work selected! Now add workers to generate Form 4A / 4B.');
+    await openSupSubView('create4a');
   };
 
   // Permanent Supervisor Active Job Cards Loader (Multi-Village Safe)
