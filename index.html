@@ -720,13 +720,106 @@
     <h1>VBGRAMG Supervisor Desk</h1>
     <div class="sub" id="headerSub">Field & Admin Portal</div>
   </div>
-  <button class="btn-logout hidden" id="btnLogout">Logout</button>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button class="btn-logout" id="btnHeaderLogin" onclick="openLoginView()">🔐 Login</button>
+    <button class="btn-logout hidden" id="btnLogout">Logout</button>
+  </div>
 </header>
 
 <div class="container">
 
-  <!-- LOGIN VIEW -->
-  <div id="viewLogin" class="card login-box">
+  <!-- ================= PUBLIC VIEW (NO LOGIN REQUIRED) ================= -->
+  <div id="viewPublic">
+    <!-- Public Home Menu -->
+    <div id="pubHomeMenu">
+      <div class="card" style="padding:14px 18px; margin-bottom:14px; border-left:5px solid var(--primary);">
+        <strong style="font-size:16px; color:var(--primary);">স্বাগতম (Public Portal)</strong>
+        <div style="font-size:12.5px; color:var(--muted); margin-top:3px;">
+          কোনো লগইন ছাড়াই জব কার্ড লিস্ট ও ওয়ার্ক লিস্ট দেখুন। অ্যাডমিন বা সুপারভাইজার লগইনের জন্য উপরের <b>"Login"</b> বাটনে ক্লিক করুন।
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="openPubSubView('jobcards')">
+          <h3>📋 জব কার্ড লিস্ট (Job Card List)</h3>
+          <p>গ্রাম অনুযায়ী সমস্ত জব কার্ড, Aadhaar Seeded, Authentication, ABPS ও eKyc স্ট্যাটাস রিপোর্ট দেখুন</p>
+        </div>
+        <div class="menu-tile indigo" id="pubWorkListTile" onclick="openPubSubView('worklist')">
+          <h3>🛠️ ওয়ার্ক লিস্ট (Work List)</h3>
+          <p>সমস্ত কাজের কোড (Work Code), কাজের নাম ও কাজের স্থান সার্চ করে দেখুন</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Public Sub-View 1: Job Card List & Status Report (Read-Only) -->
+    <div id="pubJobCardsView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openPubSubView('home')">← Back to Home</button>
+        <span style="font-size:12px; font-weight:700; color:var(--primary);" id="pubVillageHeaderLbl">Public View (Read-Only)</span>
+      </div>
+
+      <div class="card" style="padding:12px 16px; margin-bottom:12px;">
+        <label style="margin-bottom:4px;">Select Village / Sansad</label>
+        <select id="pubVillageDropdown" style="margin-bottom:0; font-weight:600; border-color:var(--primary);"></select>
+      </div>
+
+      <div id="pubReportSummary" class="report-grid"></div>
+
+      <div class="search-box">
+        <input type="text" id="pubSearchInput" class="search-input" placeholder="Search Job Card No (e.g. 104) or Aadhaar / Portal Name..." />
+        <div class="stats-bar">
+          <span id="pubFilterLabel">Filter: All Workers</span>
+          <span id="pubSearchCountLabel">Showing 0 workers</span>
+        </div>
+      </div>
+
+      <div id="pubWorkerResults"></div>
+
+      <div id="pubPaginationBar" class="pagination-bar hidden">
+        <button class="btn btn-blue btn-sm" id="pubBtnPrevPage" onclick="changePubPage(-1)">« Prev</button>
+        <span class="page-info" id="pubPageIndicator">Page 1 of 1</span>
+        <button class="btn btn-blue btn-sm" id="pubBtnNextPage" onclick="changePubPage(1)">Next »</button>
+      </div>
+    </div>
+
+    <!-- Public Sub-View 2: Work List (Read-Only) -->
+    <div id="pubWorkListView" class="hidden">
+      <div class="back-bar">
+        <button class="btn btn-outline btn-sm" onclick="openPubSubView('home')">← Back to Home</button>
+        <button class="btn btn-blue btn-sm" onclick="loadPublicWorkDirectory()">Refresh Work List</button>
+      </div>
+
+      <div id="pubWorkListLockedMsg" class="locked-screen hidden">
+        <h3 style="color:var(--danger); margin-top:0;">ওয়ার্ক লিস্ট বর্তমানে বন্ধ আছে</h3>
+        <p style="font-size:14px; color:var(--muted);">অ্যাডমিন সাময়িকভাবে পাবলিক ভিউ থেকে ওয়ার্ক লিস্টটি বন্ধ (Hide) করে রেখেছেন।</p>
+      </div>
+
+      <div id="pubWorkListActiveArea">
+        <div class="card" style="padding:12px 16px; margin-bottom:10px;">
+          <h2 style="margin-bottom:4px;">🛠️ ওয়ার্ক লিস্ট (All Work List)</h2>
+          <p style="font-size:12.5px; color:var(--muted); margin:0;">
+            Work Code (শেষ সংখ্যা), Work Name বা Work Site লিখে সার্চ করুন।
+          </p>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="pubWorkDirSearch" class="search-input" placeholder="Search Work Code (e.g. 636090), Work Name, or Site..." oninput="renderPublicWorkDirectory()" />
+          <div class="stats-bar">
+            <span>Public Work Directory (Read-Only)</span>
+            <span id="pubWorkDirCountLbl">Showing 0 works</span>
+          </div>
+        </div>
+
+        <div id="pubWorkDirResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW (HIDDEN BY DEFAULT, OPENS FROM HEADER LOGIN BUTTON) -->
+  <div id="viewLogin" class="card login-box hidden">
+    <div style="margin-bottom:12px;">
+      <button class="btn btn-outline btn-sm" onclick="closeLoginView()">← Back to Public Home</button>
+    </div>
     <div class="role-tabs">
       <div class="role-tab active" id="tabSup" onclick="setLoginRole('supervisor')">Supervisor Login</div>
       <div class="role-tab" id="tabAdm" onclick="setLoginRole('admin')">Admin Login</div>
@@ -753,6 +846,17 @@
           </div>
           <label class="switch">
             <input type="checkbox" id="toggleAppActive" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+        <div class="switch-row">
+          <div>
+            <strong style="font-size:15px; color:var(--accent);">Public Work List Access (No Login)</strong>
+            <div style="font-size:12px; color:var(--muted);">Turn OFF to hide the Work List from the Public View (Job Card List stays visible)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="togglePublicWorkList" />
             <span class="slider"></span>
           </label>
         </div>
@@ -1794,17 +1898,25 @@
     const viewSup = document.getElementById('viewSupervisor');
     const btnLogout = document.getElementById('btnLogout');
 
+    const viewPub = document.getElementById('viewPublic');
+    const btnHeaderLogin = document.getElementById('btnHeaderLogin');
+
     if (!user) {
       currentUserProfile = null;
-      viewLogin.classList.remove('hidden');
+      viewPub.classList.remove('hidden');
+      viewLogin.classList.add('hidden');
       viewAdmin.classList.add('hidden');
       viewSup.classList.add('hidden');
       btnLogout.classList.add('hidden');
-      document.getElementById('headerSub').textContent = 'Field & Admin Portal';
+      btnHeaderLogin.classList.remove('hidden');
+      document.getElementById('headerSub').textContent = 'Public Portal (No Login)';
+      await initPublicView();
       return;
     }
 
+    viewPub.classList.add('hidden');
     viewLogin.classList.add('hidden');
+    btnHeaderLogin.classList.add('hidden');
     btnLogout.classList.remove('hidden');
 
     const userEmail = user.email.toLowerCase();
@@ -1997,9 +2109,12 @@
     if (ctrlSnap.exists) {
       const data = ctrlSnap.data();
       document.getElementById('toggleAppActive').checked = !!data.is_active;
+      document.getElementById('togglePublicWorkList').checked = (data.public_work_list_active !== false);
       if (data.updated_at) {
         document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + data.updated_at;
       }
+    } else {
+      document.getElementById('togglePublicWorkList').checked = true;
     }
     await renderVillagesAndUsers();
     openAdminSubView('home');
@@ -2576,6 +2691,12 @@
     const isActive = e.target.checked;
     await db.collection('app_settings').doc('control').set({ is_active: isActive }, { merge: true });
     showToast(isActive ? 'Supervisor App UNLOCKED (Live)' : 'Supervisor App LOCKED');
+  });
+
+  document.getElementById('togglePublicWorkList').addEventListener('change', async (e) => {
+    const isPubWorkActive = e.target.checked;
+    await db.collection('app_settings').doc('control').set({ public_work_list_active: isPubWorkActive }, { merge: true });
+    showToast(isPubWorkActive ? 'Public Work List ENABLED (Visible)' : 'Public Work List DISABLED (Hidden)');
   });
 
   // ================= ADMIN RECEIVED FORM 4A & GENERATE FORM 4B =================
@@ -4015,6 +4136,220 @@
       `;
     }).join('');
   }
+
+  // ================= PUBLIC VIEW (NO LOGIN REQUIRED) LOGIC =================
+  let pubVillageWorkers = [];
+  let pubFilteredWorkers = [];
+  let pubCurrentPage = 1;
+  let pubFamilyMap = {};
+  let pubStatusFilter = 'all';
+  let isPublicWorkListAllowed = true;
+
+  window.openLoginView = () => {
+    document.getElementById('viewPublic').classList.add('hidden');
+    document.getElementById('viewLogin').classList.remove('hidden');
+    document.getElementById('loginError').textContent = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.closeLoginView = () => {
+    document.getElementById('viewLogin').classList.add('hidden');
+    document.getElementById('viewPublic').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  async function initPublicView() {
+    try {
+      const ctrlSnap = await db.collection('app_settings').doc('control').get();
+      if (ctrlSnap.exists) {
+        isPublicWorkListAllowed = (ctrlSnap.data().public_work_list_active !== false);
+      } else {
+        isPublicWorkListAllowed = true;
+      }
+      document.getElementById('pubWorkListTile').classList.toggle('hidden', !isPublicWorkListAllowed);
+    } catch (e) {
+      console.warn('Public control check error:', e);
+    }
+    openPubSubView('home');
+  }
+
+  window.openPubSubView = async (viewName) => {
+    document.getElementById('pubHomeMenu').classList.toggle('hidden', viewName !== 'home');
+    document.getElementById('pubJobCardsView').classList.toggle('hidden', viewName !== 'jobcards');
+    document.getElementById('pubWorkListView').classList.toggle('hidden', viewName !== 'worklist');
+
+    if (viewName === 'jobcards') {
+      await initPublicJobCardExplorer();
+    } else if (viewName === 'worklist') {
+      await loadPublicWorkDirectory();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  async function initPublicJobCardExplorer() {
+    const dropdown = document.getElementById('pubVillageDropdown');
+    const vnSnap = await db.collection('village_names').get();
+    vNameGlobalMap = {};
+    const allVCodes = [];
+    vnSnap.forEach(d => {
+      vNameGlobalMap[d.data().code] = d.data().name;
+      allVCodes.push(d.data().code);
+    });
+
+    if (allVCodes.length === 0) {
+      dropdown.innerHTML = '<option value="">No village data available yet</option>';
+      document.getElementById('pubWorkerResults').innerHTML = '<div class="card">No Job Card data uploaded yet.</div>';
+      document.getElementById('pubPaginationBar').classList.add('hidden');
+      return;
+    }
+
+    const prevSelection = dropdown.value;
+    dropdown.innerHTML = allVCodes.map(c => {
+      const label = vNameGlobalMap[c] && vNameGlobalMap[c] !== c ? `${vNameGlobalMap[c]} (${c})` : c;
+      return `<option value="${c}">${label}</option>`;
+    }).join('');
+
+    if (prevSelection && allVCodes.includes(prevSelection)) {
+      dropdown.value = prevSelection;
+    }
+
+    dropdown.onchange = () => loadPublicSingleVillageWorkers(dropdown.value);
+    await loadPublicSingleVillageWorkers(dropdown.value);
+  }
+
+  async function loadPublicSingleVillageWorkers(vCode) {
+    if (!vCode) return;
+    const safeVId = vCode.replace(/[^a-zA-Z0-9_-]/g, '_');
+    document.getElementById('pubSearchInput').value = '';
+    pubStatusFilter = 'all';
+
+    const vDataSnap = await db.collection('village_data').doc(safeVId).get();
+    if (!vDataSnap.exists) {
+      pubVillageWorkers = [];
+      pubFilteredWorkers = [];
+      document.getElementById('pubReportSummary').innerHTML = '';
+      renderPubPaginatedWorkers();
+      return;
+    }
+
+    pubVillageWorkers = vDataSnap.data().workers || [];
+    pubFamilyMap = {};
+    pubVillageWorkers.forEach(w => {
+      if (!pubFamilyMap[w.jc]) pubFamilyMap[w.jc] = [];
+      pubFamilyMap[w.jc].push(`${w.appNo}. ${w.aadhaarName || w.name}`);
+    });
+
+    refreshPubFilteredView();
+  }
+
+  window.setPubStatusFilter = (filterKey) => {
+    pubStatusFilter = filterKey;
+    refreshPubFilteredView();
+  };
+
+  function refreshPubFilteredView() {
+    const q = (document.getElementById('pubSearchInput')?.value || '').trim().toLowerCase();
+    document.getElementById('pubReportSummary').innerHTML = renderReportGridHTML(pubVillageWorkers, pubStatusFilter, 'setPubStatusFilter');
+    document.getElementById('pubFilterLabel').textContent = getFilterLabelText(pubStatusFilter);
+    pubFilteredWorkers = applyCombinedFilter(pubVillageWorkers, pubStatusFilter, q);
+    pubCurrentPage = 1;
+    renderPubPaginatedWorkers();
+  }
+
+  document.getElementById('pubSearchInput').addEventListener('input', () => {
+    refreshPubFilteredView();
+  });
+
+  window.changePubPage = (delta) => {
+    const totalPages = Math.ceil(pubFilteredWorkers.length / PAGE_SIZE) || 1;
+    const nextPage = pubCurrentPage + delta;
+    if (nextPage < 1 || nextPage > totalPages) return;
+    pubCurrentPage = nextPage;
+    renderPubPaginatedWorkers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  function renderPubPaginatedWorkers() {
+    const container = document.getElementById('pubWorkerResults');
+    const countLabel = document.getElementById('pubSearchCountLabel');
+    const paginationBar = document.getElementById('pubPaginationBar');
+    const pageIndicator = document.getElementById('pubPageIndicator');
+    const btnPrev = document.getElementById('pubBtnPrevPage');
+    const btnNext = document.getElementById('pubBtnNextPage');
+
+    const total = pubFilteredWorkers.length;
+
+    if (total === 0) {
+      countLabel.textContent = '0 workers found';
+      paginationBar.classList.add('hidden');
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching workers for this filter.</div>';
+      return;
+    }
+
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    if (pubCurrentPage > totalPages) pubCurrentPage = totalPages;
+
+    const startIdx = (pubCurrentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+    const pageSlice = pubFilteredWorkers.slice(startIdx, endIdx);
+
+    countLabel.textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} workers`;
+
+    if (totalPages > 1) {
+      paginationBar.classList.remove('hidden');
+      pageIndicator.textContent = `Page ${pubCurrentPage} of ${totalPages}`;
+      btnPrev.disabled = (pubCurrentPage === 1);
+      btnNext.disabled = (pubCurrentPage === totalPages);
+    } else {
+      paginationBar.classList.add('hidden');
+    }
+
+    container.innerHTML = pageSlice.map(w => renderWorkerCardHTML(w, pubFamilyMap)).join('');
+  }
+
+  window.loadPublicWorkDirectory = async () => {
+    const ctrlSnap = await db.collection('app_settings').doc('control').get();
+    isPublicWorkListAllowed = ctrlSnap.exists ? (ctrlSnap.data().public_work_list_active !== false) : true;
+
+    document.getElementById('pubWorkListLockedMsg').classList.toggle('hidden', isPublicWorkListAllowed);
+    document.getElementById('pubWorkListActiveArea').classList.toggle('hidden', !isPublicWorkListAllowed);
+    document.getElementById('pubWorkListTile').classList.toggle('hidden', !isPublicWorkListAllowed);
+
+    if (!isPublicWorkListAllowed) return;
+
+    document.getElementById('pubWorkDirResults').innerHTML = '<div class="card">Loading work list...</div>';
+    await loadAllWorksFromDB();
+    document.getElementById('pubWorkDirSearch').value = '';
+    renderPublicWorkDirectory();
+  };
+
+  window.renderPublicWorkDirectory = () => {
+    const q = (document.getElementById('pubWorkDirSearch')?.value || '').trim().toLowerCase();
+    const filtered = !q ? allWorksList : allWorksList.filter(w => {
+      const c = (w.work_code || '').toLowerCase();
+      const n = (w.work_name || '').toLowerCase();
+      const s = (w.work_site || '').toLowerCase();
+      return c.includes(q) || n.includes(q) || s.includes(q);
+    });
+
+    document.getElementById('pubWorkDirCountLbl').textContent = `Showing ${filtered.length} of ${allWorksList.length} work(s)`;
+    const box = document.getElementById('pubWorkDirResults');
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching works found.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.map(w => `
+      <div class="work-dir-card">
+        <div style="flex:1; min-width:220px;">
+          <span class="work-dir-code">${w.work_code}</span>
+          ${w.work_site ? `<span class="wc-appno" style="margin-left:4px;">📍 ${w.work_site}</span>` : ''}
+          <div class="work-dir-name">${w.work_name}</div>
+        </div>
+      </div>
+    `).join('');
+  };
 </script>
 </body>
 </html>
