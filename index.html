@@ -1516,6 +1516,11 @@
           <h2>Add More Workers (Search All Job Card No)</h2>
           <input type="text" id="f4aSearchInput" placeholder="Type Job Card No (e.g. 104) or Name to add..." />
           <div id="f4aSearchResults"></div>
+          <div id="f4aPaginationBar" class="pagination-bar hidden">
+            <button class="btn btn-blue btn-sm" id="f4aBtnPrevPage" onclick="changeForm4ASearchPage(-1)">« Prev</button>
+            <span class="page-info" id="f4aPageIndicator">Page 1 of 1</span>
+            <button class="btn btn-blue btn-sm" id="f4aBtnNextPage" onclick="changeForm4ASearchPage(1)">Next »</button>
+          </div>
         </div>
       </div>
 
@@ -3612,12 +3617,22 @@
   }
 
   // ================= FORM 4A BUILDER (ONLY JOB CARD NO MANDATORY) =================
+  let f4aSearchPage = 1;
+  const F4A_SEARCH_PAGE_SIZE = 30;
+
   document.getElementById('f4aSearchInput').addEventListener('input', (e) => {
+    f4aSearchPage = 1;
     renderForm4ASearchResults(e.target.value.trim().toLowerCase());
   });
 
+  window.changeForm4ASearchPage = (delta) => {
+    f4aSearchPage += delta;
+    renderForm4ASearchResults(document.getElementById('f4aSearchInput').value.trim().toLowerCase());
+  };
+
   function renderForm4ASearchResults(q) {
     const box = document.getElementById('f4aSearchResults');
+    const pagBar = document.getElementById('f4aPaginationBar');
     let list = currentVillageWorkers;
     if (q) {
       list = currentVillageWorkers.filter(w => {
@@ -3629,10 +3644,30 @@
       });
     }
 
-    const slice = list.slice(0, 30);
-    if (slice.length === 0) {
+    const total = list.length;
+    if (total === 0) {
       box.innerHTML = '<div style="font-size:13px; color:var(--muted);">No matching worker found.</div>';
+      if (pagBar) pagBar.classList.add('hidden');
       return;
+    }
+
+    const totalPages = Math.ceil(total / F4A_SEARCH_PAGE_SIZE);
+    if (f4aSearchPage < 1) f4aSearchPage = 1;
+    if (f4aSearchPage > totalPages) f4aSearchPage = totalPages;
+
+    const startIdx = (f4aSearchPage - 1) * F4A_SEARCH_PAGE_SIZE;
+    const endIdx = Math.min(startIdx + F4A_SEARCH_PAGE_SIZE, total);
+    const slice = list.slice(startIdx, endIdx);
+
+    if (pagBar) {
+      if (totalPages > 1) {
+        pagBar.classList.remove('hidden');
+        document.getElementById('f4aPageIndicator').textContent = `Page ${f4aSearchPage} of ${totalPages} (${total} workers)`;
+        document.getElementById('f4aBtnPrevPage').disabled = (f4aSearchPage === 1);
+        document.getElementById('f4aBtnNextPage').disabled = (f4aSearchPage === totalPages);
+      } else {
+        pagBar.classList.add('hidden');
+      }
     }
 
     box.innerHTML = slice.map(w => {
