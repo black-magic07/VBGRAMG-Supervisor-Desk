@@ -980,7 +980,10 @@
     <div id="adminReceived4AView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="admin4ASupFilter" onchange="renderAdminForm4ATable()" style="width:auto; min-width:170px; margin-bottom:0; padding:6px 10px; font-size:12.5px; font-weight:600; border-color:var(--accent);">
+            <option value="ALL">All Supervisors</option>
+          </select>
           <button class="btn btn-sm btn-outline" onclick="loadAdminForm4AList()">Refresh</button>
           <button class="btn btn-sm btn-blue" onclick="exportAllForm4AToExcel()">Export All to Excel</button>
           <button class="btn btn-sm" style="background:#059669;" onclick="exportDemandExcel()">📥 Export Demand Excel</button>
@@ -2802,19 +2805,23 @@
   };
 
   // ================= ADMIN RECEIVED FORM 4A & GENERATE FORM 4B =================
-  window.loadAdminForm4AList = async () => {
+  function getFilteredAdminForms() {
+    const sel = document.getElementById('admin4ASupFilter');
+    const supVal = sel ? sel.value : 'ALL';
+    if (!supVal || supVal === 'ALL') return cachedAdminForms;
+    return cachedAdminForms.filter(f => (f.supervisor_name || f.supervisor_email || '') === supVal);
+  }
+
+  window.renderAdminForm4ATable = () => {
     const box = document.getElementById('adminForm4AList');
-    const snap = await db.collection('form_4a_submissions').orderBy('created_ts', 'desc').get();
-    cachedAdminForms = [];
-    if (snap.empty) {
-      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A submitted yet.</span>';
+    const list = getFilteredAdminForms();
+    if (list.length === 0) {
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A found for selected supervisor.</span>';
       return;
     }
 
     let html = '<table><tr><th>Village & Date</th><th>Supervisor</th><th>Workers</th><th>Work Code / Form 4B Status</th><th>Action</th></tr>';
-    snap.forEach(doc => {
-      const f = { id: doc.id, ...doc.data() };
-      cachedAdminForms.push(f);
+    list.forEach(f => {
       const vLabel = vNameGlobalMap[f.village_code] || f.village_code;
       const totalSheets = Math.ceil(f.workers.length / 10);
       const has4B = !!(f.work_code && f.work_code.trim());
@@ -2843,6 +2850,36 @@
     });
     html += '</table>';
     box.innerHTML = html;
+  };
+
+  window.loadAdminForm4AList = async () => {
+    const box = document.getElementById('adminForm4AList');
+    const supSel = document.getElementById('admin4ASupFilter');
+    const snap = await db.collection('form_4a_submissions').orderBy('created_ts', 'desc').get();
+    cachedAdminForms = [];
+    const supSet = new Set();
+    if (snap.empty) {
+      if (supSel) supSel.innerHTML = '<option value="ALL">All Supervisors</option>';
+      box.innerHTML = '<span style="font-size:13px; color:var(--muted);">No Form 4A submitted yet.</span>';
+      return;
+    }
+
+    snap.forEach(doc => {
+      const f = { id: doc.id, ...doc.data() };
+      cachedAdminForms.push(f);
+      const sName = f.supervisor_name || f.supervisor_email || 'Unknown';
+      supSet.add(sName);
+    });
+
+    if (supSel) {
+      const prevVal = supSel.value || 'ALL';
+      const supArr = Array.from(supSet).sort((a, b) => a.localeCompare(b));
+      supSel.innerHTML = '<option value="ALL">All Supervisors</option>' +
+        supArr.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+      if (prevVal === 'ALL' || supSet.has(prevVal)) supSel.value = prevVal;
+    }
+
+    renderAdminForm4ATable();
   };
 
   window.deleteForm4ASubmission = async (id, caller = 'admin') => {
@@ -2994,12 +3031,15 @@
   };
 
   window.exportAllForm4AToExcel = () => {
-    if (cachedAdminForms.length === 0) {
+    const formsToExport = getFilteredAdminForms();
+    if (formsToExport.length === 0) {
       showToast('No records to export');
       return;
     }
+    const supVal = (document.getElementById('admin4ASupFilter')?.value || 'ALL');
+    const supTag = supVal === 'ALL' ? 'All' : supVal.replace(/[^a-zA-Z0-9_-]/g, '_');
     const flatRows = [];
-    cachedAdminForms.forEach(f => {
+    formsToExport.forEach(f => {
       f.workers.forEach((w, idx) => {
         flatRows.push({
           'Form ID': f.id,
@@ -3025,18 +3065,21 @@
     const ws = XLSX.utils.json_to_sheet(flatRows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Form_4A_4B_Demands");
-    XLSX.writeFile(wb, "VBGRAMG_Form4A_4B_Demands_" + new Date().toISOString().slice(0,10) + ".xlsx");
+    XLSX.writeFile(wb, "VBGRAMG_Form4A_4B_" + supTag + "_" + new Date().toISOString().slice(0,10) + ".xlsx");
   };
 
   // Exact Demand_Work_Data.xlsx format export (Portal Name only, dynamic Village from JC prefix)
   window.exportDemandExcel = () => {
-    if (cachedAdminForms.length === 0) {
+    const formsToExport = getFilteredAdminForms();
+    if (formsToExport.length === 0) {
       showToast('No records to export');
       return;
     }
+    const supVal = (document.getElementById('admin4ASupFilter')?.value || 'ALL');
+    const supTag = supVal === 'ALL' ? 'All' : supVal.replace(/[^a-zA-Z0-9_-]/g, '_');
     const rows = [];
     let sl = 1;
-    cachedAdminForms.forEach(f => {
+    formsToExport.forEach(f => {
       (f.workers || []).forEach(w => {
         const wVCode = getWorkerVillageCode(w.jc, f.village_code);
         const vName = (vNameGlobalMap[wVCode] || vNameGlobalMap[f.village_code] || wVCode || '').toUpperCase();
@@ -3066,18 +3109,21 @@
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([]), 'Sheet2');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([]), 'Sheet3');
-    XLSX.writeFile(wb, 'Demand_Work_Data_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    XLSX.writeFile(wb, 'Demand_Work_Data_' + supTag + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
     showToast('Demand Excel downloaded!');
   };
 
   // Exact Allocation_Entry_Template.xlsx format export (Portal Name only, 2 sheets)
   window.exportAllocationExcel = () => {
-    if (cachedAdminForms.length === 0) {
+    const formsToExport = getFilteredAdminForms();
+    if (formsToExport.length === 0) {
       showToast('No records to export');
       return;
     }
+    const supVal = (document.getElementById('admin4ASupFilter')?.value || 'ALL');
+    const supTag = supVal === 'ALL' ? 'All' : supVal.replace(/[^a-zA-Z0-9_-]/g, '_');
     const rows = [];
-    cachedAdminForms.forEach(f => {
+    formsToExport.forEach(f => {
       const workCode = String(f.work_code || '').trim();
       const parts = workCode.split('/');
       const workCategory = parts.length > 1 ? parts[1].trim().toUpperCase() : '';
@@ -3124,7 +3170,7 @@
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, wsData, 'Allocation_Data');
     XLSX.utils.book_append_sheet(wb, wsRef, 'Category_Reference');
-    XLSX.writeFile(wb, 'Allocation_Entry_Data_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    XLSX.writeFile(wb, 'Allocation_Entry_Data_' + supTag + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
     showToast('Allocation Excel downloaded!');
   };
 
