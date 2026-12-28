@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VBGRAMG Supervisor Desk</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -716,9 +717,12 @@
 <body>
 
 <header>
-  <div>
-    <h1>VBGRAMG Supervisor Desk</h1>
-    <div class="sub" id="headerSub">Field & Admin Portal</div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img id="headerAppLogo" src="" alt="Logo" class="hidden" style="width:40px; height:40px; border-radius:8px; background:#fff; padding:2px; object-fit:contain;" />
+    <div>
+      <h1>VBGRAMG Supervisor Desk</h1>
+      <div class="sub" id="headerSub">Field & Admin Portal</div>
+    </div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
     <button class="btn-logout" id="btnHeaderLogin" onclick="openLoginView()">🔐 Login</button>
@@ -859,6 +863,20 @@
             <input type="checkbox" id="togglePublicWorkList" />
             <span class="slider"></span>
           </label>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:4px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img id="adminLogoPreview" src="" alt="App Logo" class="hidden" style="width:46px; height:46px; border-radius:8px; border:1px solid var(--border); background:#fff; object-fit:contain; padding:2px;" />
+            <div>
+              <strong style="font-size:15px; color:var(--primary);">App Header & Tab Logo</strong>
+              <div style="font-size:12px; color:var(--muted);">Upload logo directly here — auto-shows in Header & Browser Tab for everyone</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="inputAppLogoUpload" accept="image/*" style="width:auto; max-width:210px; margin-bottom:0; font-size:12px; padding:6px;" onchange="handleAppLogoUpload(this)" />
+            <button class="btn btn-danger btn-sm hidden" id="btnRemoveAppLogo" onclick="removeAppLogo()">Remove</button>
+          </div>
         </div>
       </div>
 
@@ -2117,6 +2135,7 @@
       const data = ctrlSnap.data();
       document.getElementById('toggleAppActive').checked = !!data.is_active;
       document.getElementById('togglePublicWorkList').checked = (data.public_work_list_active !== false);
+      if (data.app_logo) applyAppLogoUI(data.app_logo);
       if (data.updated_at) {
         document.getElementById('lastUpdatedInfo').textContent = 'Last List Sync: ' + data.updated_at;
       }
@@ -2705,6 +2724,82 @@
     await db.collection('app_settings').doc('control').set({ public_work_list_active: isPubWorkActive }, { merge: true });
     showToast(isPubWorkActive ? 'Public Work List ENABLED (Visible)' : 'Public Work List DISABLED (Hidden)');
   });
+
+  // Global App Logo (stored in app_settings/control so Public, Supervisor & Admin all see it)
+  function applyAppLogoUI(logoDataUrl) {
+    const hdrImg = document.getElementById('headerAppLogo');
+    const prevImg = document.getElementById('adminLogoPreview');
+    const remBtn = document.getElementById('btnRemoveAppLogo');
+    const fav = document.getElementById('faviconLink');
+
+    if (logoDataUrl) {
+      if (hdrImg) { hdrImg.src = logoDataUrl; hdrImg.classList.remove('hidden'); }
+      if (prevImg) { prevImg.src = logoDataUrl; prevImg.classList.remove('hidden'); }
+      if (remBtn) remBtn.classList.remove('hidden');
+      if (fav) fav.href = logoDataUrl;
+    } else {
+      if (hdrImg) { hdrImg.src = ''; hdrImg.classList.add('hidden'); }
+      if (prevImg) { prevImg.src = ''; prevImg.classList.add('hidden'); }
+      if (remBtn) remBtn.classList.add('hidden');
+      if (fav) fav.href = '';
+    }
+  }
+
+  async function loadAppLogoFromDB() {
+    try {
+      const snap = await db.collection('app_settings').doc('control').get();
+      if (snap.exists && snap.data().app_logo) {
+        applyAppLogoUI(snap.data().app_logo);
+      } else {
+        applyAppLogoUI('');
+      }
+    } catch (e) {
+      console.warn('App logo load error:', e);
+    }
+  }
+
+  window.handleAppLogoUpload = (input) => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        const MAX_DIM = 160;
+        let w = img.width, h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+          else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/png', 0.85);
+        try {
+          await db.collection('app_settings').doc('control').set({ app_logo: compressed }, { merge: true });
+          applyAppLogoUI(compressed);
+          showToast('App Logo Saved & Applied!');
+        } catch (err) {
+          alert('Error saving logo: ' + err.message);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.removeAppLogo = async () => {
+    if (!confirm('Remove the App Header & Tab Logo?')) return;
+    try {
+      await db.collection('app_settings').doc('control').set({ app_logo: '' }, { merge: true });
+      document.getElementById('inputAppLogoUpload').value = '';
+      applyAppLogoUI('');
+      showToast('App Logo removed');
+    } catch (err) {
+      alert('Error removing logo: ' + err.message);
+    }
+  };
 
   // ================= ADMIN RECEIVED FORM 4A & GENERATE FORM 4B =================
   window.loadAdminForm4AList = async () => {
@@ -3566,6 +3661,7 @@
 
     const ctrlSnap = await db.collection('app_settings').doc('control').get();
     const ctrl = ctrlSnap.exists ? ctrlSnap.data() : { is_active: false };
+    if (ctrl.app_logo) applyAppLogoUI(ctrl.app_logo);
 
     if (!ctrl.is_active) {
       document.getElementById('supLockedBanner').classList.remove('hidden');
@@ -4300,6 +4396,7 @@
       const ctrlSnap = await db.collection('app_settings').doc('control').get();
       if (ctrlSnap.exists) {
         isPublicWorkListAllowed = (ctrlSnap.data().public_work_list_active !== false);
+        if (ctrlSnap.data().app_logo) applyAppLogoUI(ctrlSnap.data().app_logo);
       } else {
         isPublicWorkListAllowed = true;
       }
