@@ -962,9 +962,11 @@
     <div id="adminReceived4AView" class="hidden">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openAdminSubView('home')">← Back to Admin Menu</button>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-outline" onclick="loadAdminForm4AList()">Refresh</button>
           <button class="btn btn-sm btn-blue" onclick="exportAllForm4AToExcel()">Export All to Excel</button>
+          <button class="btn btn-sm" style="background:#059669;" onclick="exportDemandExcel()">📥 Export Demand Excel</button>
+          <button class="btn btn-sm btn-purple" onclick="exportAllocationExcel()">📥 Export Allocation Excel</button>
         </div>
       </div>
 
@@ -2929,6 +2931,106 @@
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Form_4A_4B_Demands");
     XLSX.writeFile(wb, "VBGRAMG_Form4A_4B_Demands_" + new Date().toISOString().slice(0,10) + ".xlsx");
+  };
+
+  // Exact Demand_Work_Data.xlsx format export (Portal Name only, dynamic Village from JC prefix)
+  window.exportDemandExcel = () => {
+    if (cachedAdminForms.length === 0) {
+      showToast('No records to export');
+      return;
+    }
+    const rows = [];
+    let sl = 1;
+    cachedAdminForms.forEach(f => {
+      (f.workers || []).forEach(w => {
+        const wVCode = getWorkerVillageCode(w.jc, f.village_code);
+        const vName = (vNameGlobalMap[wVCode] || vNameGlobalMap[f.village_code] || wVCode || '').toUpperCase();
+        const jcStr = String(w.jc || '').trim();
+        const regRaw = jcStr.includes('/') ? jcStr.split('/').pop().trim() : jcStr;
+        const regId = /^\d+$/.test(regRaw) ? parseInt(regRaw, 10) : regRaw;
+        const daysNum = (f.total_days !== '' && f.total_days !== undefined && f.total_days !== null && !isNaN(f.total_days))
+          ? parseInt(f.total_days, 10)
+          : '';
+
+        rows.push({
+          'Sl': sl++,
+          'Village': vName,
+          'Reg_ID': regId,
+          'Member_Name': String(w.name || '').trim().toUpperCase(),
+          'App_Date': formatDateDisplay(f.app_date, ''),
+          'Demand_From': formatDateDisplay(f.from_date, ''),
+          'Days': daysNum
+        });
+      });
+    });
+
+    const ws = XLSX.utils.json_to_sheet(rows, {
+      header: ['Sl', 'Village', 'Reg_ID', 'Member_Name', 'App_Date', 'Demand_From', 'Days']
+    });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([]), 'Sheet2');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([]), 'Sheet3');
+    XLSX.writeFile(wb, 'Demand_Work_Data_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    showToast('Demand Excel downloaded!');
+  };
+
+  // Exact Allocation_Entry_Template.xlsx format export (Portal Name only, 2 sheets)
+  window.exportAllocationExcel = () => {
+    if (cachedAdminForms.length === 0) {
+      showToast('No records to export');
+      return;
+    }
+    const rows = [];
+    cachedAdminForms.forEach(f => {
+      const workCode = String(f.work_code || '').trim();
+      const parts = workCode.split('/');
+      const workCategory = parts.length > 1 ? parts[1].trim().toUpperCase() : '';
+      const daysNum = (f.total_days !== '' && f.total_days !== undefined && f.total_days !== null && !isNaN(f.total_days))
+        ? parseInt(f.total_days, 10)
+        : '';
+
+      (f.workers || []).forEach(w => {
+        rows.push({
+          'Work_Category': workCategory,
+          'Work_Code_Search': workCode,
+          'Job_Card': String(w.jc || '').trim(),
+          'Applicant_Name': String(w.name || '').trim().toUpperCase(),
+          'Days': daysNum,
+          'Status': ''
+        });
+      });
+    });
+
+    const catRefRows = [
+      { Category_Code: 'AV', Work_Category_Name: 'Anganwadi/Other Rural Infrastructure' },
+      { Category_Code: 'CA', Work_Category_Name: 'Coastal Areas' },
+      { Category_Code: 'DP', Work_Category_Name: 'Drought Proofing' },
+      { Category_Code: 'DW', Work_Category_Name: 'Rural Drinking Water' },
+      { Category_Code: 'FG', Work_Category_Name: 'Food Grain' },
+      { Category_Code: 'FP', Work_Category_Name: 'Flood Control and Protection' },
+      { Category_Code: 'FR', Work_Category_Name: 'Fisheries' },
+      { Category_Code: 'IC', Work_Category_Name: 'Micro Irrigation Works' },
+      { Category_Code: 'IF', Work_Category_Name: 'Provision of Irrigation facility to Land Owned by SC/ST/LR or IAY Beneficiaries/Small or Marginal Farmers' },
+      { Category_Code: 'LD', Work_Category_Name: 'Land Development' },
+      { Category_Code: 'OP', Work_Category_Name: 'Other Works' },
+      { Category_Code: 'PG', Work_Category_Name: 'Play Ground' },
+      { Category_Code: 'RC', Work_Category_Name: 'Rural Connectivity' },
+      { Category_Code: 'RS', Work_Category_Name: 'Rural Sanitation' },
+      { Category_Code: 'SK', Work_Category_Name: 'Bharat Nirman Sewa Kendra' }
+    ];
+
+    const wsData = XLSX.utils.json_to_sheet(rows, {
+      header: ['Work_Category', 'Work_Code_Search', 'Job_Card', 'Applicant_Name', 'Days', 'Status']
+    });
+    const wsRef = XLSX.utils.json_to_sheet(catRefRows, {
+      header: ['Category_Code', 'Work_Category_Name']
+    });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, wsData, 'Allocation_Data');
+    XLSX.utils.book_append_sheet(wb, wsRef, 'Category_Reference');
+    XLSX.writeFile(wb, 'Allocation_Entry_Data_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    showToast('Allocation Excel downloaded!');
   };
 
   document.getElementById('excelFileInput').addEventListener('change', (e) => {
